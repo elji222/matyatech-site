@@ -114,13 +114,23 @@
     show("companies");
   }
   function showSignIn() {
-    app.innerHTML = '<div class="center panel"><h1>Sign in</h1><p class="sub">We will email you a sign-in link.</p>' +
-      '<label>Email</label><input id="email" type="email" value="elchanan@matyatech.com">' +
-      '<div class="actions"><button class="btn" id="send">Email me a link</button></div><div id="m" class="msg"></div></div>';
-    document.getElementById("send").onclick = async function () {
-      var email = val("email");
-      var r = await sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.origin + "/admin", shouldCreateUser: true } });
-      setMsg("m", r.error ? r.error.message : "Check your inbox for the sign-in link.", !!r.error);
+    app.innerHTML = '<div class="center panel"><h1>Sign in</h1><p class="sub">Admin access for Matya Tech.</p>' +
+      '<label>Email</label><input id="email" type="email" autocomplete="username" value="elchanan@matyatech.com">' +
+      '<label>Password</label><input id="pw" type="password" autocomplete="current-password">' +
+      '<div class="actions"><button class="btn" id="signin">Sign in</button><button class="btn ghost" id="create">First time: set my password</button></div>' +
+      '<div id="m" class="msg"></div></div>';
+    document.getElementById("signin").onclick = async function () {
+      var r = await sb.auth.signInWithPassword({ email: val("email"), password: document.getElementById("pw").value });
+      if (r.error) return setMsg("m", r.error.message, true);
+      start();
+    };
+    document.getElementById("create").onclick = async function () {
+      var pw = document.getElementById("pw").value;
+      if (pw.length < 10) return setMsg("m", "Choose a password of at least 10 characters.", true);
+      var r = await sb.auth.signUp({ email: val("email"), password: pw });
+      if (r.error) return setMsg("m", r.error.message, true);
+      if (r.data && r.data.session) return start();
+      setMsg("m", "Password saved. Ask Claude to activate this admin account, then click Sign in.");
     };
   }
   async function signOut() { await sb.auth.signOut(); location.reload(); }
