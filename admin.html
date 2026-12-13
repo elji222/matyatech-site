@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Matya Tech Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#14213d; --text:#1f2937; --muted:#5b6474; --line:#e3e6ec; --soft:#f5f6f8; --accent:#b8863b; --ok:#166534; --bad:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter, system-ui, sans-serif; color:var(--text); background:var(--soft); font-size:15px; line-height:1.5; }
+  header { background:#fff; border-bottom:1px solid var(--line); }
+  .bar { max-width:1200px; margin:0 auto; padding:0 20px; height:60px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .brand { font-family:Fraunces, Georgia, serif; font-size:20px; color:var(--ink); font-weight:600; }
+  .brand span { color:var(--accent); }
+  nav { display:flex; gap:6px; flex-wrap:wrap; }
+  nav button { background:none; border:none; padding:8px 12px; border-radius:6px; font:inherit; color:var(--muted); cursor:pointer; }
+  nav button.on { background:var(--soft); color:var(--ink); font-weight:600; }
+  main { max-width:1200px; margin:0 auto; padding:24px 20px 60px; }
+  h1 { font-family:Fraunces, Georgia, serif; color:var(--ink); font-size:26px; margin:0 0 6px; }
+  h2 { font-size:18px; color:var(--ink); margin:0 0 12px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:18px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .row > div { flex:1; min-width:160px; }
+  label { display:block; font-size:13px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+  input, select, textarea { width:100%; padding:9px 11px; border:1px solid #cfd4dc; border-radius:7px; font:inherit; background:#fff; }
+  textarea { min-height:140px; resize:vertical; }
+  textarea.big { min-height:280px; }
+  .btn { display:inline-block; padding:9px 16px; border-radius:7px; border:1px solid var(--ink); background:var(--ink); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  .btn.ghost { background:#fff; color:var(--ink); }
+  .btn.small { padding:5px 10px; font-size:13px; }
+  .btn.danger { background:#fff; color:var(--bad); border-color:var(--bad); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; padding:8px; border-bottom:1px solid var(--line); }
+  td { padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr.click { cursor:pointer; }
+  tr.click:hover td { background:#fafbfc; }
+  .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:20px; background:var(--soft); color:var(--muted); }
+  .tag.deep { background:#14213d; color:#fff; }
+  .tag.private { background:#fdecea; color:var(--bad); }
+  .tag.active { background:#e7f6ec; color:var(--ok); }
+  .msg { margin-top:10px; font-size:14px; color:var(--ok); }
+  .msg.err { color:var(--bad); }
+  .muted { color:var(--muted); }
+  .actions { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; align-items:center; }
+  .center { max-width:420px; margin:80px auto; }
+  code.link { display:block; background:var(--soft); padding:8px 10px; border-radius:6px; font-size:12.5px; word-break:break-all; margin-top:6px; }
+  .hint { font-size:13px; color:var(--muted); margin-top:4px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">Matya <span>Tech</span> admin</div>
+    <nav id="nav" class="hidden">
+      <button data-v="companies" class="on">Companies</button>
+      <button data-v="methodology">Methodology</button>
+      <button data-v="documents">Documents</button>
+      <button data-v="members">Members</button>
+      <button id="signout">Sign out</button>
+    </nav>
+  </div>
+</header>
+<main id="app"><p class="muted">Loading...</p></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script type="module">
+  import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs";
+  pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";
+  window.pdfjsLib = pdfjs;
+</script>
+<script>
+  var SUPABASE_URL = "https://wkzrocprjwlyauneewal.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_HVhWmXuR2MnSUG3dQYk0Hg_JhpjYecV";
+  var CONNECTOR_BASE = "https://www.matyatech.com/mcp/";
+  var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  var app = document.getElementById("app");
+  var nav = document.getElementById("nav");
+  var companiesCache = [];
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+  function setMsg(id, text, isErr) { var el = document.getElementById(id); if (el) { el.className = "msg" + (isErr ? " err" : ""); el.textContent = text; } }
+  function opt(v, label, cur) { return '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + esc(label) + "</option>"; }
+  function visSelect(id, cur) {
+    return '<select id="' + id + '">' + opt("private", "Private (only you)", cur) + opt("explorer", "Explorer and Deep members", cur) + opt("deep", "Deep members only", cur) + "</select>";
+  }
+  function visTag(v) { return '<span class="tag ' + esc(v) + '">' + esc(v) + "</span>"; }
+  function scorecardToText(o) { return Object.keys(o || {}).map(function (k) { return k + ": " + (typeof o[k] === "object" ? JSON.stringify(o[k]) : o[k]); }).join("\n"); }
+  function textToScorecard(t) {
+    var o = {};
+    t.split("\n").forEach(function (line) { var i = line.indexOf(":"); if (i > 0) { o[line.slice(0, i).trim()] = line.slice(i + 1).trim(); } });
+    return o;
+  }
+
+  // ---------- auth ----------
+  async function start() {
+    var res = await sb.auth.getSession();
+    var session = res.data.session;
+    if (!session) return showSignIn();
+    var adm = await sb.rpc("mt_is_admin");
+    if (adm.error || !adm.data) {
+      app.innerHTML = '<div class="center panel"><h1>No access</h1><p class="sub">' + esc(session.user.email) + ' is not an admin account.</p><button class="btn ghost" id="so">Sign out</button></div>';
+      document.getElementById("so").onclick = signOut;
+      return;
+    }
+    nav.classList.remove("hidden");
+    show("companies");
+  }
+  function showSignIn() {
+    app.innerHTML = '<div class="center panel"><h1>Sign in</h1><p class="sub">We will email you a sign-in link.</p>' +
+      '<label>Email</label><input id="email" type="email" value="elchanan@matyatech.com">' +
+      '<div class="actions"><button class="btn" id="send">Email me a link</button></div><div id="m" class="msg"></div></div>';
+    document.getElementById("send").onclick = async function () {
+      var email = val("email");
+      var r = await sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.origin + "/admin", shouldCreateUser: true } });
+      setMsg("m", r.error ? r.error.message : "Check your inbox for the sign-in link.", !!r.error);
+    };
+  }
+  async function signOut() { await sb.auth.signOut(); location.reload(); }
+  document.getElementById("signout").onclick = signOut;
+
+  nav.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-v]");
+    if (!b) return;
+    show(b.getAttribute("data-v"));
+  });
+  function show(v) {
+    nav.querySelectorAll("button[data-v]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === v); });
+    if (v === "companies") return viewCompanies();
+    if (v === "methodology") return viewMethodology();
+    if (v === "documents") return viewDocuments();
+    if (v === "members") return viewMembers();
+  }
+
+  // ---------- companies ----------
+  async function loadCompanies() {
+    var r = await sb.from("mt_companies").select("id,ticker,name,name_he,sector,coverage,visibility,updated_at").order("coverage").order("name");
+    companiesCache = r.data || [];
+    return companiesCache;
+  }
+  async function viewCompanies() {
+    app.innerHTML = '<h1>Companies</h1><p class="sub">Everything members see through the connector starts here.</p><div class="panel"><div class="actions" style="margin-top:0"><button class="btn" id="add">Add company</button></div><div id="list" style="margin-top:14px">Loading...</div></div>';
+    document.getElementById("add").onclick = function () { editCompany(null); };
+    var list = await loadCompanies();
+    document.getElementById("list").innerHTML = !list.length ? '<p class="muted">No companies yet. Add your first one.</p>' :
+      "<table><tr><th>Ticker</th><th>Name</th><th>Sector</th><th>Coverage</th><th>Visible to</th><th>Updated</th></tr>" +
+      list.map(function (c) {
+        return '<tr class="click" data-id="' + c.id + '"><td><b>' + esc(c.ticker) + "</b></td><td>" + esc(c.name) + (c.name_he ? ' <span class="muted">' + esc(c.name_he) + "</span>" : "") + "</td><td>" + esc(c.sector) + '</td><td><span class="tag ' + (c.coverage === "deep" ? "deep" : "") + '">' + esc(c.coverage) + "</span></td><td>" + visTag(c.visibility) + "</td><td>" + esc(String(c.updated_at).slice(0, 10)) + "</td></tr>";
+      }).join("") + "</table>";
+    document.querySelectorAll("tr[data-id]").forEach(function (tr) { tr.onclick = function () { viewCompany(tr.getAttribute("data-id")); }; });
+  }
+
+  async function editCompany(id) {
+    var c = { ticker: "", name: "", name_he: "", sector: "", coverage: "watchlist", visibility: "explorer", summary: "", scorecard: {} };
+    if (id) { var r = await sb.from("mt_companies").select("*").eq("id", id).single(); c = r.data; }
+    app.innerHTML = '<h1>' + (id ? "Edit " + esc(c.name) : "Add company") + '</h1><div class="panel">' +
+      '<div class="row"><div><label>Ticker</label><input id="c_ticker" value="' + esc(c.ticker) + '"></div><div><label>Name (English)</label><input id="c_name" value="' + esc(c.name) + '"></div><div><label>Name (Hebrew)</label><input id="c_name_he" dir="rtl" value="' + esc(c.name_he) + '"></div></div>' +
+      '<div class="row"><div><label>Sector</label><input id="c_sector" value="' + esc(c.sector) + '"></div><div><label>Coverage</label><select id="c_coverage">' + opt("watchlist", "Watchlist", c.coverage) + opt("deep", "Deep", c.coverage) + '</select></div><div><label>Visible to</label>' + visSelect("c_vis", c.visibility) + "</div></div>" +
+      '<label>Summary</label><textarea id="c_summary">' + esc(c.summary) + "</textarea>" +
+      '<label>Scorecard</label><textarea id="c_score" placeholder="Business quality: 4/5 - high returns on capital&#10;Moat: 3/5&#10;Management: 4/5&#10;Financial strength: 5/5&#10;Valuation: attractive">' + esc(scorecardToText(c.scorecard)) + "</textarea>" +
+      '<div class="hint">One item per line, written as "Name: value".</div>' +
+      '<div class="actions"><button class="btn" id="save">Save</button><button class="btn ghost" id="cancel">Cancel</button>' + (id ? '<button class="btn danger" id="del">Delete company</button>' : "") + '</div><div id="m" class="msg"></div></div>';
+    document.getElementById("cancel").onclick = function () { id ? viewCompany(id) : viewCompanies(); };
+    document.getElementById("save").onclick = async function () {
+      var row = { ticker: val("c_ticker").toUpperCase(), name: val("c_name"), name_he: val("c_name_he") || null, sector: val("c_sector") || null, coverage: val("c_coverage"), visibility: val("c_vis"), summary: val("c_summary") || null, scorecard: textToScorecard(document.getElementById("c_score").value) };
+      if (!row.ticker || !row.name) return setMsg("m", "Ticker and name are required.", true);
+      var r = id ? await sb.from("mt_companies").update(row).eq("id", id).select().single() : await sb.from("mt_companies").insert(row).select().single();
+      if (r.error) return setMsg("m", r.error.message, true);
+      viewCompany(r.data.id);
+    };
+    if (id) document.getElementById("del").onclick = async function () {
+      if (!window.confirm("Delete this company and all its notes? This cannot be undone.")) return;
+      var r = await sb.from("mt_companies").delete().eq("id", id);
+      if (r.error) return setMsg("m", r.error.message, true);
+      viewCompanies();
+    };
+  }
+
+  async function viewCompany(id) {
+    var r = await sb.from("mt_companies").select("*").eq("id", id).single();
+    var c = r.data;
+    var notes = (await sb.from("mt_notes").select("*").eq("company_id", id).order("note_date", { ascending: false })).data || [];
+    var docs = (await sb.from("mt_documents").select("id,title,category,doc_date,visibility").eq("company_id", id).order("doc_date", { ascending: false })).data || [];
+    app.innerHTML = '<p><a href="#" id="back">&larr; All companies</a></p><h1>' + esc(c.name) + ' <span class="muted" style="font-size:18px">' + esc(c.ticker) + "</span></h1>" +
+      '<p class="sub">' + esc(c.sector || "") + ' &middot; <span class="tag ' + (c.coverage === "deep" ? "deep" : "") + '">' + esc(c.coverage) + "</span> " + visTag(c.visibility) + "</p>" +
+      '<div class="panel"><h2>Summary and scorecard</h2><p>' + esc(c.summary || "No summary yet.").replace(/\n/g, "<br>") + "</p>" +
+      (Object.keys(c.scorecard || {}).length ? "<ul>" + Object.keys(c.scorecard).map(function (k) { return "<li><b>" + esc(k) + ":</b> " + esc(c.scorecard[k]) + "</li>"; }).join("") + "</ul>" : "") +
+      '<div class="actions"><button class="btn ghost small" id="edit">Edit company</button></div></div>' +
+      '<div class="panel"><h2>Notes</h2><div class="actions" style="margin-top:0"><button class="btn small" id="addnote">Add note</button></div><div style="margin-top:12px">' +
+      (!notes.length ? '<p class="muted">No notes yet.</p>' : "<table><tr><th>Date</th><th>Type</th><th>Title</th><th>Visible to</th><th>Public-only checked</th></tr>" +
+        notes.map(function (n) { return '<tr class="click" data-note="' + n.id + '"><td>' + esc(n.note_date) + "</td><td>" + esc(n.kind) + "</td><td>" + esc(n.title) + "</td><td>" + visTag(n.visibility) + "</td><td>" + (n.public_only_checked ? "Yes" : '<span style="color:var(--bad)">No</span>') + "</td></tr>"; }).join("") + "</table>") +
+      '</div></div><div class="panel"><h2>Documents</h2><div class="actions" style="margin-top:0"><button class="btn small" id="adddoc">Add document</button></div><div style="margin-top:12px">' +
+      (!docs.length ? '<p class="muted">No documents yet.</p>' : "<table><tr><th>Date</th><th>Type</th><th>Title</th><th>Visible to</th></tr>" +
+        docs.map(function (d) { return '<tr class="click" data-doc="' + d.id + '"><td>' + esc(d.doc_date) + "</td><td>" + esc(d.category) + "</td><td>" + esc(d.title) + "</td><td>" + visTag(d.visibility) + "</td></tr>"; }).join("") + "</table>") +
+      "</div></div>";
+    document.getElementById("back").onclick = function (e) { e.preventDefault(); viewCompanies(); };
+    document.getElementById("edit").onclick = function () { editCompany(id); };
+    document.getElementById("addnote").onclick = function () { editNote(null, id); };
+    document.getElementById("adddoc").onclick = function () { editDocument(null, id); };
+    document.querySelectorAll("tr[data-note]").forEach(function (tr) { tr.onclick = function () { editNote(tr.getAttribute("data-note"), id); }; });
+    document.querySelectorAll("tr[data-doc]").forEach(function (tr) { tr.onclick = function () { editDocument(tr.getAttribute("data-doc"), id); }; });
+  }
+
+  // ---------- notes ----------
+  async function editNote(noteId, companyId) {
+    var n = { kind: "meeting", title: "", body: "", note_date: new Date().toISOString().slice(0, 10), source: "", visibility: "deep", public_only_checked: false };
+    if (noteId) { n = (await sb.from("mt_notes").select("*").eq("id", noteId).single()).data; }
+    app.innerHTML = '<h1>' + (noteId ? "Edit note" : "Add note") + '</h1><div class="panel">' +
+      '<div class="row"><div><label>Type</label><select id="n_kind">' + opt("meeting", "Management meeting", n.kind) + opt("promise", "Promise vs delivery", n.kind) + opt("scorecard", "Scorecard update", n.kind) + opt("analysis", "Analysis", n.kind) + opt("other", "Other", n.kind) + '</select></div>' +
+      '<div><label>Date</label><input id="n_date" type="date" value="' + esc(n.note_date) + '"></div><div><label>Visible to</label>' + visSelect("n_vis", n.visibility) + "</div></div>" +
+      '<label>Title</label><input id="n_title" value="' + esc(n.title) + '">' +
+      '<label>Source</label><input id="n_source" placeholder="e.g. Q3 2026 report, Maya filing, meeting with CFO" value="' + esc(n.source) + '">' +
+      '<label>Note</label><textarea id="n_body" class="big">' + esc(n.body) + "</textarea>" +
+      '<label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--text)"><input type="checkbox" id="n_pub" style="width:auto"' + (n.public_only_checked ? " checked" : "") + "> I checked that this note contains only information that is already public (no inside information).</label>" +
+      '<div class="actions"><button class="btn" id="save">Save note</button><button class="btn ghost" id="cancel">Cancel</button>' + (noteId ? '<button class="btn danger" id="del">Delete</button>' : "") + '</div><div id="m" class="msg"></div></div>';
+    document.getElementById("cancel").onclick = function () { viewCompany(companyId); };
+    document.getElementById("save").onclick = async function () {
+      var row = { company_id: companyId, kind: val("n_kind"), note_date: val("n_date") || null, visibility: val("n_vis"), title: val("n_title"), source: val("n_source") || null, body: document.getElementById("n_body").value, public_only_checked: document.getElementById("n_pub").checked };
+      if (!row.title) return setMsg("m", "A title is required.", true);
+      if (row.kind === "meeting" && row.visibility !== "private" && !row.public_only_checked) return setMsg("m", "Meeting notes shared with members must be checked as public-only first. Tick the box, or keep the note private.", true);
+      var r = noteId ? await sb.from("mt_notes").update(row).eq("id", noteId) : await sb.from("mt_notes").insert(row);
+      if (r.error) return setMsg("m", r.error.message, true);
+      await sb.from("mt_companies").update({ updated_at: new Date().toISOString() }).eq("id", companyId);
+      viewCompany(companyId);
+    };
+    if (noteId) document.getElementById("del").onclick = async function () {
+      if (!window.confirm("Delete this note?")) return;
+      await sb.from("mt_notes").delete().eq("id", noteId);
+      viewCompany(companyId);
+    };
+  }
+
+  // ---------- methodology ----------
+  async function viewMethodology() {
+    var pages = (await sb.from("mt_methodology").select("id,slug,title,sort,visibility,updated_at").order("sort")).data || [];
+    app.innerHTML = '<h1>Methodology</h1><p class="sub">Your method. The connector tells every AI to read this before analyzing a company.</p><div class="panel"><div class="actions" style="margin-top:0"><button class="btn" id="add">Add page</button></div><div style="margin-top:14px">' +
+      "<table><tr><th>Order</th><th>Title</th><th>Slug</th><th>Visible to</th><th>Updated</th></tr>" +
+      pages.map(function (p) { return '<tr class="click" data-id="' + p.id + '"><td>' + p.sort + "</td><td>" + esc(p.title) + "</td><td>" + esc(p.slug) + "</td><td>" + visTag(p.visibility) + "</td><td>" + esc(String(p.updated_at).slice(0, 10)) + "</td></tr>"; }).join("") + "</table></div></div>";
+    document.getElementById("add").onclick = function () { editMethod(null); };
+    document.querySelectorAll("tr[data-id]").forEach(function (tr) { tr.onclick = function () { editMethod(tr.getAttribute("data-id")); }; });
+  }
+  async function editMethod(id) {
+    var p = { slug: "", title: "", body: "", sort: 100, visibility: "explorer" };
+    if (id) p = (await sb.from("mt_methodology").select("*").eq("id", id).single()).data;
+    app.innerHTML = '<h1>' + (id ? "Edit page" : "Add page") + '</h1><div class="panel">' +
+      '<div class="row"><div><label>Title</label><input id="p_title" value="' + esc(p.title) + '"></div><div><label>Slug (short id, no spaces)</label><input id="p_slug" value="' + esc(p.slug) + '"></div><div><label>Order</label><input id="p_sort" type="number" value="' + p.sort + '"></div><div><label>Visible to</label>' + visSelect("p_vis", p.visibility) + "</div></div>" +
+      '<label>Content</label><textarea id="p_body" class="big" style="min-height:420px">' + esc(p.body) + "</textarea>" +
+      '<div class="actions"><button class="btn" id="save">Save page</button><button class="btn ghost" id="cancel">Cancel</button>' + (id ? '<button class="btn danger" id="del">Delete</button>' : "") + '</div><div id="m" class="msg"></div></div>';
+    document.getElementById("cancel").onclick = viewMethodology;
+    document.getElementById("save").onclick = async function () {
+      var row = { title: val("p_title"), slug: val("p_slug").toLowerCase().replace(/[^a-z0-9-]+/g, "-"), sort: parseInt(val("p_sort") || "100", 10), visibility: val("p_vis"), body: document.getElementById("p_body").value };
+      if (!row.title || !row.slug) return setMsg("m", "Title and slug are required.", true);
+      var r = id ? await sb.from("mt_methodology").update(row).eq("id", id) : await sb.from("mt_methodology").insert(row);
+      if (r.error) return setMsg("m", r.error.message, true);
+      viewMethodology();
+    };
+    if (id) document.getElementById("del").onclick = async function () {
+      if (!window.confirm("Delete this page?")) return;
+      await sb.from("mt_methodology").delete().eq("id", id);
+      viewMethodology();
+    };
+  }
+
+  // ---------- documents ----------
+  async function viewDocuments() {
+    var docs = (await sb.from("mt_documents").select("id,title,category,doc_date,visibility,company_id,mt_companies(ticker)").order("created_at", { ascending: false })).data || [];
+    app.innerHTML = '<h1>Documents</h1><p class="sub">Upload reports, letters and transcripts. Private documents feed your own research and search; only documents you mark for members are readable through the connector.</p>' +
+      '<div class="panel"><div class="actions" style="margin-top:0"><button class="btn" id="add">Add document</button></div><div style="margin-top:14px">' +
+      (!docs.length ? '<p class="muted">No documents yet.</p>' : "<table><tr><th>Date</th><th>Type</th><th>Title</th><th>Company</th><th>Visible to</th></tr>" +
+        docs.map(function (d) { return '<tr class="click" data-id="' + d.id + '"><td>' + esc(d.doc_date) + "</td><td>" + esc(d.category) + "</td><td>" + esc(d.title) + "</td><td>" + esc(d.mt_companies ? d.mt_companies.ticker : "") + "</td><td>" + visTag(d.visibility) + "</td></tr>"; }).join("") + "</table>") + "</div></div>";
+    document.getElementById("add").onclick = function () { editDocument(null, null); };
+    document.querySelectorAll("tr[data-id]").forEach(function (tr) { tr.onclick = function () { editDocument(tr.getAttribute("data-id"), null); }; });
+  }
+
+  async function extractText(file) {
+    var name = file.name.toLowerCase();
+    if (name.endsWith(".pdf")) {
+      var buf = await file.arrayBuffer();
+      var pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      var out = [];
+      for (var i = 1; i <= pdf.numPages; i++) {
+        var page = await pdf.getPage(i);
+        var tc = await page.getTextContent();
+        out.push(tc.items.map(function (it) { return it.str; }).join(" "));
+      }
+      return out.join("\n\n");
+    }
+    if (name.endsWith(".docx")) {
+      var r = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+      return r.value;
+    }
+    return await file.text();
+  }
+
+  async function editDocument(id, companyId) {
+    if (!companiesCache.length) await loadCompanies();
+    var d = { title: "", category: "report", doc_date: "", source: "", visibility: "private", company_id: companyId, text_content: "", file_path: null };
+    if (id) d = (await sb.from("mt_documents").select("*").eq("id", id).single()).data;
+    var compOpts = '<option value="">(No company: general, e.g. a Buffett letter)</option>' + companiesCache.map(function (c) { return '<option value="' + c.id + '"' + (c.id === d.company_id ? " selected" : "") + ">" + esc(c.ticker + " - " + c.name) + "</option>"; }).join("");
+    app.innerHTML = '<h1>' + (id ? "Edit document" : "Add document") + '</h1><div class="panel">' +
+      (id ? "" : '<label>File (PDF, Word .docx, .txt or .md)</label><input type="file" id="d_file" accept=".pdf,.docx,.txt,.md"><div class="hint">The text is extracted in your browser and saved for search. You can also paste text below instead of a file.</div>') +
+      '<div class="row"><div><label>Title</label><input id="d_title" value="' + esc(d.title) + '"></div><div><label>Type</label><select id="d_cat">' + opt("filing", "Filing / report", d.category) + opt("letter", "Letter", d.category) + opt("transcript", "Transcript", d.category) + opt("report", "Research report", d.category) + opt("other", "Other", d.category) + "</select></div></div>" +
+      '<div class="row"><div><label>Company</label><select id="d_comp">' + compOpts + '</select></div><div><label>Date</label><input id="d_date" type="date" value="' + esc(d.doc_date) + '"></div><div><label>Visible to</label>' + visSelect("d_vis", d.visibility) + "</div></div>" +
+      '<label>Source</label><input id="d_source" placeholder="e.g. Maya, company website, berkshirehathaway.com" value="' + esc(d.source) + '">' +
+      '<label>Text</label><textarea id="d_text" class="big">' + esc(d.text_content) + "</textarea>" +
+      '<div class="hint">Keep third-party copyrighted material (for example Buffett letters or CNBC transcripts) private. Use it to write your own methodology pages instead.</div>' +
+      '<div class="actions"><button class="btn" id="save">Save document</button><button class="btn ghost" id="cancel">Cancel</button>' + (id ? '<button class="btn danger" id="del">Delete</button>' : "") + '</div><div id="m" class="msg"></div></div>';
+    var back = function () { companyId ? viewCompany(companyId) : viewDocuments(); };
+    document.getElementById("cancel").onclick = back;
+    var fileInput = document.getElementById("d_file");
+    if (fileInput) fileInput.onchange = async function () {
+      var f = fileInput.files[0];
+      if (!f) return;
+      if (!val("d_title")) document.getElementById("d_title").value = f.name.replace(/\.[^.]+$/, "");
+      setMsg("m", "Reading the file...");
+      try { document.getElementById("d_text").value = await extractText(f); setMsg("m", "Text extracted. Review it, then save."); }
+      catch (e) { setMsg("m", "Could not read text from this file. You can paste the text instead.", true); }
+    };
+    document.getElementById("save").onclick = async function () {
+      var btn = document.getElementById("save"); btn.disabled = true;
+      var row = { title: val("d_title"), category: val("d_cat"), company_id: val("d_comp") || null, doc_date: val("d_date") || null, visibility: val("d_vis"), source: val("d_source") || null, text_content: document.getElementById("d_text").value };
+      if (!row.title) { btn.disabled = false; return setMsg("m", "A title is required.", true); }
+      if (fileInput && fileInput.files[0]) {
+        var f = fileInput.files[0];
+        var safe = f.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "_").slice(-80);
+        var path = "docs/" + crypto.randomUUID() + "-" + safe;
+        setMsg("m", "Uploading...");
+        var up = await sb.storage.from("mt-docs").upload(path, f, { upsert: false });
+        if (up.error) { btn.disabled = false; return setMsg("m", up.error.message, true); }
+        row.file_path = path;
+      }
+      var r = id ? await sb.from("mt_documents").update(row).eq("id", id) : await sb.from("mt_documents").insert(row);
+      btn.disabled = false;
+      if (r.error) return setMsg("m", r.error.message, true);
+      back();
+    };
+    if (id) document.getElementById("del").onclick = async function () {
+      if (!window.confirm("Delete this document?")) return;
+      if (d.file_path) await sb.storage.from("mt-docs").remove([d.file_path]);
+      await sb.from("mt_documents").delete().eq("id", id);
+      back();
+    };
+  }
+
+  // ---------- members ----------
+  async function viewMembers() {
+    var members = (await sb.from("mt_members").select("*").order("created_at", { ascending: false })).data || [];
+    var since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+    var usage = (await sb.from("mt_usage").select("member_id").gte("created_at", since)).data || [];
+    var counts = {};
+    usage.forEach(function (u) { counts[u.member_id] = (counts[u.member_id] || 0) + 1; });
+    app.innerHTML = '<h1>Members</h1><p class="sub">Paying members are added automatically after checkout. You can also add someone by hand, for example a trial or a guest.</p>' +
+      '<div class="panel"><h2>Add a member by hand</h2><div class="row"><div><label>Email</label><input id="m_email" type="email"></div><div><label>Tier</label><select id="m_tier">' + opt("explorer", "Explorer", "explorer") + opt("deep", "Deep coverage", "") + '</select></div><div><label>Note</label><input id="m_note" placeholder="e.g. 30-day trial"></div></div>' +
+      '<div class="actions"><button class="btn" id="add">Add and create connector link</button></div><div id="m" class="msg"></div></div>' +
+      '<div class="panel"><h2>All members</h2>' + (!members.length ? '<p class="muted">No members yet.</p>' :
+        "<table><tr><th>Email</th><th>Tier</th><th>Status</th><th>Calls (30 days)</th><th>Last used</th><th>Connector link</th><th></th></tr>" +
+        members.map(function (mm) {
+          return "<tr><td>" + esc(mm.email) + (mm.note ? '<div class="hint">' + esc(mm.note) + "</div>" : "") + '</td><td><span class="tag ' + (mm.tier === "deep" ? "deep" : "") + '">' + esc(mm.tier) + '</span></td><td><span class="tag ' + (mm.status === "active" ? "active" : "private") + '">' + esc(mm.status) + "</span>" + (mm.stripe_subscription_id ? '<div class="hint">Stripe</div>' : "") + "</td><td>" + (counts[mm.id] || 0) + "</td><td>" + esc(mm.last_used_at ? String(mm.last_used_at).slice(0, 10) : "never") + '</td><td><button class="btn ghost small" data-copy="' + esc(CONNECTOR_BASE + mm.token) + '">Copy link</button></td><td><button class="btn ghost small" data-toggle="' + mm.id + '" data-status="' + esc(mm.status) + '">' + (mm.status === "active" ? "Pause" : "Activate") + "</button></td></tr>";
+        }).join("") + "</table>") + "</div>";
+    document.getElementById("add").onclick = async function () {
+      var row = { email: val("m_email") || null, tier: val("m_tier"), note: val("m_note") || null, status: "active" };
+      var r = await sb.from("mt_members").insert(row).select().single();
+      if (r.error) return setMsg("m", r.error.message, true);
+      await viewMembers();
+      setMsg("m", "Added. Connector link: " + CONNECTOR_BASE + r.data.token);
+    };
+    document.querySelectorAll("button[data-copy]").forEach(function (b) {
+      b.onclick = async function () { try { await navigator.clipboard.writeText(b.getAttribute("data-copy")); b.textContent = "Copied"; } catch (e) { window.prompt("Copy this link", b.getAttribute("data-copy")); } };
+    });
+    document.querySelectorAll("button[data-toggle]").forEach(function (b) {
+      b.onclick = async function () {
+        var next = b.getAttribute("data-status") === "active" ? "paused" : "active";
+        await sb.from("mt_members").update({ status: next }).eq("id", b.getAttribute("data-toggle"));
+        viewMembers();
+      };
+    });
+  }
+
+  sb.auth.onAuthStateChange(function (ev) { if (ev === "SIGNED_IN" && nav.classList.contains("hidden")) start(); });
+  start();
+</script>
+</body>
+</html>
