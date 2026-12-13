@@ -41,7 +41,7 @@
     <div class="card">
       <h2>Claude</h2>
       <ol>
-        <li>Open Claude (claude.ai or the desktop app) and go to Settings, then Connectors.</li>
+        <li>Easiest: use the "Add to Claude" button above. Or open Claude (claude.ai or the desktop app) and go to Settings, then Connectors.</li>
         <li>Choose "Add custom connector", name it "Matya Tech", and paste your link.</li>
         <li>In a chat, turn the Matya Tech connector on and ask, for example: "Use Matya Tech to analyze Plasson with its methodology."</li>
       </ol>
@@ -78,6 +78,7 @@
         return;
       }
       out.innerHTML = '<h1>Welcome to Matya Tech Research</h1><p class="lead">Your ' + (d.tier === "deep" ? "Deep coverage" : "Explorer") + ' membership is active' + (d.email ? " for " + esc(d.email) : "") + '. Add this personal link to your AI app as a connector.</p>' +
+        '<div class="card"><h2>Using Claude? One click</h2><p style="margin:0 0 12px">This opens Claude with Matya Tech already filled in. Just click Add.</p><a class="btn" style="display:inline-block;text-decoration:none" id="addclaude" target="_blank" rel="noopener" href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=' + encodeURIComponent("Matya Tech") + '&connectorUrl=' + encodeURIComponent(d.link) + '">Add to Claude</a></div>' +
         '<div class="card"><h2>Your connector link</h2><div class="link"><code id="lnk">' + esc(d.link) + '</code><button class="btn" id="copy">Copy</button></div>' +
         '<div class="warn">Save this link now, for example in your password manager. Anyone with it can use your membership.</div></div>';
       document.getElementById("copy").onclick = function () {
