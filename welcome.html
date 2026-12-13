@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Welcome to Matya Tech Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#14213d; --text:#1f2937; --muted:#5b6474; --line:#e3e6ec; --soft:#f5f6f8; --accent:#b8863b; --bad:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter, system-ui, sans-serif; color:var(--text); background:#fbfaf7; line-height:1.6; font-size:16px; }
+  .wrap { max-width:760px; margin:0 auto; padding:48px 22px 70px; }
+  .brand { font-family:Fraunces, Georgia, serif; font-size:22px; color:var(--ink); text-decoration:none; font-weight:600; }
+  .brand span { color:var(--accent); }
+  h1 { font-family:Fraunces, Georgia, serif; color:var(--ink); font-size:36px; line-height:1.15; margin:34px 0 10px; }
+  h2 { font-family:Fraunces, Georgia, serif; color:var(--ink); font-size:22px; margin:0 0 10px; }
+  .lead { color:var(--muted); font-size:18px; margin:0 0 26px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; margin-bottom:18px; }
+  .link { display:flex; gap:10px; align-items:stretch; flex-wrap:wrap; }
+  .link code { flex:1; min-width:240px; background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:12px; font-size:13.5px; word-break:break-all; }
+  .btn { background:var(--ink); color:#fff; border:none; border-radius:8px; padding:12px 18px; font:inherit; font-weight:600; cursor:pointer; }
+  ol { padding-left:20px; margin:8px 0 0; }
+  li { margin:6px 0; }
+  .muted { color:var(--muted); font-size:14px; }
+  .err { color:var(--bad); }
+  .warn { background:#fff8eb; border:1px solid #f1dcb4; border-radius:10px; padding:12px 14px; font-size:14.5px; margin-top:14px; }
+  footer { color:var(--muted); font-size:13px; margin-top:34px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="/">Matya <span>Tech</span></a>
+  <div id="out">
+    <h1>Setting up your access...</h1>
+    <p class="lead">One moment while we confirm your payment.</p>
+  </div>
+
+  <div id="howto" style="display:none">
+    <div class="card">
+      <h2>Claude</h2>
+      <ol>
+        <li>Open Claude (claude.ai or the desktop app) and go to Settings, then Connectors.</li>
+        <li>Choose "Add custom connector", name it "Matya Tech", and paste your link.</li>
+        <li>In a chat, turn the Matya Tech connector on and ask, for example: "Use Matya Tech to analyze Plasson with its methodology."</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>ChatGPT</h2>
+      <ol>
+        <li>On a paid ChatGPT plan, open Settings, then Apps and Connectors (developer mode may need to be turned on under Advanced).</li>
+        <li>Create a new connector, paste your link as the server address, and choose no authentication.</li>
+        <li>Turn it on in a chat and ask about any covered company.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Gemini and other tools</h2>
+      <p style="margin:0">Any AI tool that supports remote MCP servers can use your link, for example Gemini CLI, Cursor or VS Code. In Gemini CLI, add it to your settings file under "mcpServers" with "httpUrl" set to your link. The Gemini app itself may not support custom connectors yet.</p>
+    </div>
+    <p class="muted">Your link is personal. Please do not share it; it is tied to your membership and usage is monitored. Questions: <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a></p>
+  </div>
+
+  <footer>Matya Tech research is for research and educational purposes only. It is not investment advice or a recommendation to buy, sell or hold any security.</footer>
+</div>
+<script>
+  var out = document.getElementById("out");
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  var sessionId = new URLSearchParams(location.search).get("session_id");
+  if (!sessionId) {
+    out.innerHTML = '<h1>Welcome</h1><p class="lead">This page shows your connector link after checkout. If you already paid and lost the link, email <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a>.</p>';
+  } else {
+    fetch("https://wkzrocprjwlyauneewal.supabase.co/functions/v1/claim", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session_id: sessionId })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.link) {
+        out.innerHTML = '<h1>Almost there</h1><p class="lead err">' + esc(d.error || "We could not confirm your payment yet.") + '</p><p><button class="btn" onclick="location.reload()">Try again</button></p>';
+        return;
+      }
+      out.innerHTML = '<h1>Welcome to Matya Tech Research</h1><p class="lead">Your ' + (d.tier === "deep" ? "Deep coverage" : "Explorer") + ' membership is active' + (d.email ? " for " + esc(d.email) : "") + '. Add this personal link to your AI app as a connector.</p>' +
+        '<div class="card"><h2>Your connector link</h2><div class="link"><code id="lnk">' + esc(d.link) + '</code><button class="btn" id="copy">Copy</button></div>' +
+        '<div class="warn">Save this link now, for example in your password manager. Anyone with it can use your membership.</div></div>';
+      document.getElementById("copy").onclick = function () {
+        navigator.clipboard.writeText(d.link).then(function () { document.getElementById("copy").textContent = "Copied"; });
+      };
+      document.getElementById("howto").style.display = "block";
+    }).catch(function () {
+      out.innerHTML = '<h1>Almost there</h1><p class="lead err">We could not reach the server. Please refresh this page.</p>';
+    });
+  }
+</script>
+</body>
+</html>
