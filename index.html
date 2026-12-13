@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matya Tech | Israeli small-cap research and AI for investment teams</title>
+<meta name="description" content="Buffett-style research on Tel Aviv-listed small caps, informed by direct conversations with management, and AI research systems built for investment teams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#14213d; --text:#1f2937; --muted:#5b6474; --line:#e3e6ec;
+    --paper:#ffffff; --soft:#f5f6f8; --accent:#b8863b; --accent-dark:#946a2b;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--text); background:var(--paper); line-height:1.6; font-size:17px; }
+  a { color:inherit; }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 24px; }
+  h1, h2, h3 { font-family:Fraunces, Georgia, serif; color:var(--ink); font-weight:600; letter-spacing:-0.01em; }
+
+  header { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .bar { display:flex; align-items:center; justify-content:space-between; height:68px; }
+  .brand { font-family:Fraunces, Georgia, serif; font-size:22px; font-weight:600; color:var(--ink); text-decoration:none; }
+  .brand span { color:var(--accent); }
+  nav { display:flex; gap:28px; font-size:15px; }
+  nav a { text-decoration:none; color:var(--muted); }
+  nav a:hover { color:var(--ink); }
+
+  .btn { display:inline-block; padding:13px 22px; border-radius:8px; font-weight:600; font-size:16px; text-decoration:none; transition:opacity .15s; }
+  .btn:hover { opacity:.88; }
+  .btn.primary { background:var(--ink); color:#fff; }
+  .btn.secondary { border:1.5px solid var(--ink); color:var(--ink); }
+  .btn.gold { background:var(--accent); color:#fff; }
+
+  .hero { padding:96px 0 84px; background:linear-gradient(180deg, #fbfaf7 0%, #ffffff 100%); border-bottom:1px solid var(--line); }
+  .eyebrow { font-size:13px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-dark); margin:0 0 18px; }
+  .hero h1 { font-size:clamp(38px, 5.4vw, 60px); line-height:1.08; margin:0 0 22px; max-width:820px; }
+  .hero p.lead { font-size:20px; color:var(--muted); max-width:700px; margin:0 0 34px; }
+  .cta { display:flex; gap:14px; flex-wrap:wrap; }
+
+  section { padding:88px 0; }
+  section.alt { background:var(--soft); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .section-head { max-width:720px; margin-bottom:44px; }
+  .section-head h2 { font-size:clamp(30px, 3.6vw, 40px); line-height:1.15; margin:0 0 14px; }
+  .section-head p { color:var(--muted); font-size:18px; margin:0; }
+
+  .grid3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:22px; }
+  .grid2 { display:grid; grid-template-columns:repeat(2, 1fr); gap:22px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:28px; }
+  .card h3 { font-size:21px; margin:0 0 10px; }
+  .card p { margin:0; color:var(--muted); font-size:16px; }
+  .num { display:inline-block; font-family:Fraunces, Georgia, serif; color:var(--accent); font-size:15px; font-weight:600; margin-bottom:10px; }
+
+  .tiers { display:grid; grid-template-columns:repeat(2, 1fr); gap:22px; margin-top:40px; }
+  .tier { border:1px solid var(--line); border-radius:14px; padding:30px; background:#fff; display:flex; flex-direction:column; }
+  .tier.featured { border:2px solid var(--ink); }
+  .tier h3 { margin:0 0 6px; font-size:24px; }
+  .tier .who { color:var(--accent-dark); font-weight:600; font-size:14px; margin-bottom:16px; }
+  .tier ul { margin:0 0 24px; padding-left:20px; color:var(--text); flex:1; }
+  .tier li { margin:6px 0; }
+
+  .split { display:grid; grid-template-columns:1.1fr .9fr; gap:56px; align-items:start; }
+  .list { list-style:none; margin:0; padding:0; }
+  .list li { padding:16px 0; border-bottom:1px solid var(--line); }
+  .list li:last-child { border-bottom:none; }
+  .list strong { color:var(--ink); display:block; margin-bottom:2px; }
+  .list span { color:var(--muted); font-size:16px; }
+  .box { background:var(--ink); color:#e8ebf2; border-radius:16px; padding:34px; }
+  .box h3 { color:#fff; font-size:24px; margin:0 0 14px; }
+  .box p { margin:0 0 14px; }
+  .box .step { display:flex; gap:14px; margin:14px 0; }
+  .box .step b { color:var(--accent); font-family:Fraunces, Georgia, serif; min-width:22px; }
+
+  .about { display:grid; grid-template-columns:.9fr 1.1fr; gap:56px; align-items:start; }
+  .about h2 { font-size:clamp(30px, 3.6vw, 40px); margin:0; line-height:1.15; }
+  .about p { margin:0 0 16px; }
+
+  .contact { text-align:center; }
+  .contact h2 { font-size:clamp(30px, 3.6vw, 42px); margin:0 0 14px; }
+  .contact p { color:var(--muted); font-size:18px; max-width:620px; margin:0 auto 30px; }
+  .contact .cta { justify-content:center; }
+  .mail { margin-top:22px; font-size:16px; color:var(--muted); }
+  .mail a { color:var(--ink); font-weight:600; }
+
+  footer { border-top:1px solid var(--line); padding:36px 0 44px; font-size:13.5px; color:var(--muted); }
+  footer .row { display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:16px; }
+  footer .disclaimer { max-width:900px; line-height:1.55; }
+
+  @media (max-width: 860px) {
+    nav { display:none; }
+    .grid3, .grid2, .tiers, .split, .about { grid-template-columns:1fr; }
+    .hero { padding:64px 0 56px; }
+    section { padding:64px 0; }
+    .split, .about { gap:32px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top">Matya <span>Tech</span></a>
+    <nav>
+      <a href="#research">Research</a>
+      <a href="#ai">AI for funds</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Israeli small caps · AI for investment teams</p>
+      <h1>Israeli small caps, researched at the source.</h1>
+      <p class="lead">Buffett-style analysis of Tel Aviv-listed small caps, informed by direct conversations with management. And AI research systems that give small investment teams the reach of a much larger one.</p>
+      <div class="cta">
+        <a class="btn primary" href="#research">Explore the research</a>
+        <a class="btn secondary" href="#ai">AI for your fund</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="research">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Research</p>
+        <h2>Hundreds of listed companies. Almost no one covers them in depth.</h2>
+        <p>Most Tel Aviv small caps have little or no analyst coverage and few English reports. We cover them with one consistent, value-investing method, and we meet the people who run them.</p>
+      </div>
+      <div class="grid3">
+        <div class="card">
+          <span class="num">01</span>
+          <h3>Management, met in person</h3>
+          <p>Notes from conversations with CEOs and CFOs on capital allocation, incentives and candor, limited to information that is already public.</p>
+        </div>
+        <div class="card">
+          <span class="num">02</span>
+          <h3>Promises versus delivery</h3>
+          <p>We track what management said in past reports against what actually happened, year after year, with links to the original filings.</p>
+        </div>
+        <div class="card">
+          <span class="num">03</span>
+          <h3>One consistent scorecard</h3>
+          <p>Business quality, moat, financial strength, management and valuation, scored the same way for every company we cover.</p>
+        </div>
+      </div>
+
+      <div class="tiers">
+        <div class="tier">
+          <h3>Explorer</h3>
+          <div class="who">For individual investors</div>
+          <ul>
+            <li>Company profiles across our full coverage list</li>
+            <li>Scorecards and key filings explained in English</li>
+            <li>Ask questions about our coverage inside your own Claude or ChatGPT</li>
+          </ul>
+          <a class="btn secondary" href="mailto:elchanan@matyatech.com?subject=Explorer%20membership">Request access</a>
+        </div>
+        <div class="tier featured">
+          <h3>Deep coverage</h3>
+          <div class="who">For funds, family offices and professional investors</div>
+          <ul>
+            <li>Full research on our deep-coverage companies, updated continuously</li>
+            <li>Management meeting insights and the promises-versus-delivery tracker</li>
+            <li>Monthly brief on what changed and why</li>
+            <li>Priority questions and a monthly call</li>
+          </ul>
+          <a class="btn primary" href="mailto:elchanan@matyatech.com?subject=Founding%20membership%20-%20Deep%20coverage">Request a founding spot</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ai" class="alt">
+    <div class="wrap split">
+      <div>
+        <div class="section-head" style="margin-bottom:24px">
+          <p class="eyebrow">AI for investment teams</p>
+          <h2>An AI research desk, built inside the tools you already use.</h2>
+          <p>We set up Claude or ChatGPT for your team, connected to your files, your data and your process, so the routine research work runs on its own.</p>
+        </div>
+        <ul class="list">
+          <li><strong>Morning digest</strong><span>New filings, news and price moves for your positions and watchlist, with material items flagged.</span></li>
+          <li><strong>Earnings-day notes</strong><span>Key numbers, guidance changes and notable Q&amp;A, in your format, minutes after the call.</span></li>
+          <li><strong>Thesis tracker</strong><span>Each position's thesis and what would prove it wrong, checked weekly against new information.</span></li>
+          <li><strong>Searchable research memory</strong><span>Every past note, model and meeting, instantly searchable by the whole team.</span></li>
+          <li><strong>Meeting prep and reporting drafts</strong><span>Briefings before management meetings, and first drafts of investor commentary.</span></li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>How it works</h3>
+        <div class="step"><b>1</b><span>A working session to map your workflow, tools and data.</span></div>
+        <div class="step"><b>2</b><span>We build and connect the workflows in your own accounts, in two to three weeks.</span></div>
+        <div class="step"><b>3</b><span>We test on your real positions and train your team.</span></div>
+        <div class="step"><b>4</b><span>Optional ongoing support as your needs grow.</span></div>
+        <p style="margin-top:22px">Your data stays in your accounts. Nothing is shared between clients.</p>
+        <a class="btn gold" href="mailto:elchanan@matyatech.com?subject=AI%20for%20our%20investment%20team">Book an intro call</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap about">
+      <h2>Built by an investor who builds AI.</h2>
+      <div>
+        <p>Matya Tech is led by Elchanan Peres. He founded and ran an investment fund and has worked as a portfolio manager on a New York multi-manager platform, so he knows the work from the inside.</p>
+        <p>He holds a degree in economics and mathematics from Tel Aviv University and has spent years implementing AI inside organizations and building AI tools.</p>
+        <p>Matya Tech brings the two together: deep, first-hand research on Israeli small caps, and practical AI systems for the teams that invest in them.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="alt contact">
+    <div class="wrap">
+      <h2>Let's talk.</h2>
+      <p>Interested in the research, or in an AI research desk for your team? Send a short note and we'll set up a call.</p>
+      <div class="cta">
+        <a class="btn primary" href="mailto:elchanan@matyatech.com?subject=Research%20membership">Research membership</a>
+        <a class="btn secondary" href="mailto:elchanan@matyatech.com?subject=AI%20for%20our%20investment%20team">AI for your fund</a>
+      </div>
+      <p class="mail">Or email <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div><strong style="color:var(--ink)">Matya Tech</strong></div>
+      <div>&copy; <span id="yr"></span> Matya Tech. All rights reserved.</div>
+    </div>
+    <p class="disclaimer">Matya Tech provides research, educational content and technology services. Nothing on this site or in our research is investment advice, an offer, or a recommendation to buy, sell or hold any security. Investing involves risk, including loss of principal. Our research describes our methodology and observations; investment decisions are solely the reader's responsibility. Management insights are limited to information that is public. Matya Tech applies value-investing principles associated with Warren Buffett and is not affiliated with or endorsed by Warren Buffett or Berkshire Hathaway.</p>
+  </div>
+</footer>
+
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
