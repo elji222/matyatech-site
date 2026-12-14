@@ -242,3 +242,90 @@
     }).join("");
   }
 })();
+
+// Matya Tech admin: Library tab additions - Berkshire trades (Form 4) panel and the 10-K corpus option.
+(function () {
+  function money(v) {
+    v = Number(v) || 0;
+    if (v >= 1e9) return "$" + (v / 1e9).toFixed(2) + "B";
+    if (v >= 1e6) return "$" + (v / 1e6).toFixed(1) + "M";
+    return "$" + Math.round(v).toLocaleString("en-US");
+  }
+  function n(v) { return Math.round(Number(v) || 0).toLocaleString("en-US"); }
+  function price(v) { return v == null ? "-" : "$" + Number(v).toFixed(2); }
+  var CODES = { P: "Buy", S: "Sale", J: "Other", C: "Conversion", G: "Gift", M: "Option exercise", X: "Option exercise", D: "Disposition to issuer", F: "Tax withholding", A: "Grant" };
+
+  function enhance() {
+    var pf = document.getElementById("pf_out");
+    if (!pf || document.getElementById("tr_panel")) return;
+    var sel = document.getElementById("lib_corpus");
+    if (sel && !sel.querySelector('option[value="berkshire_10k"]')) {
+      var o = document.createElement("option");
+      o.value = "berkshire_10k"; o.textContent = "Form 10-K annual reports";
+      sel.appendChild(o);
+    }
+    var panel = document.createElement("div");
+    panel.className = "panel"; panel.id = "tr_panel";
+    panel.innerHTML = '<h2>Berkshire trades (SEC Form 4)</h2>' +
+      '<p class="hint">Exact dates and prices of Berkshire’s purchases and sales, reported when it owns more than 10% of a company.</p>' +
+      '<div class="row"><div><label>Company or ticker</label><input id="tr_q" placeholder="e.g. occidental, BAC, davita"></div><div></div></div>' +
+      '<div class="actions"><button class="btn" id="tr_go">Show trades</button><button class="btn ghost" id="tr_recent">Most recent trades</button></div>' +
+      '<div id="tr_out" style="margin-top:14px"></div>';
+    var portfolioPanel = pf.closest(".panel");
+    portfolioPanel.parentNode.insertBefore(panel, portfolioPanel.nextSibling);
+    document.getElementById("tr_go").onclick = showTrades;
+    document.getElementById("tr_recent").onclick = showRecent;
+    document.getElementById("tr_q").onkeydown = function (e) { if (e.key === "Enter") showTrades(); };
+    showRecent();
+  }
+
+  function codeName(c) { return CODES[c] ? CODES[c] + " (" + c + ")" : esc(c); }
+
+  async function showRecent() {
+    var out = document.getElementById("tr_out");
+    out.textContent = "Loading...";
+    var r = await sb.rpc("mt_admin_trades_recent", { max_rows: 30 });
+    if (r.error) { out.textContent = "Could not load: " + r.error.message; return; }
+    var rows = r.data || [];
+    if (!rows.length) { out.textContent = "No trades loaded yet."; return; }
+    out.innerHTML = "<h3>Most recent trades</h3><table><tr><th>Date</th><th>Company</th><th>Type</th><th>Shares</th><th>Price</th><th>Held after</th></tr>" +
+      rows.map(function (x) {
+        return '<tr class="click" data-q="' + esc(x.ticker || x.issuer) + '"><td>' + esc(x.trans_date) + "</td><td>" + esc(x.issuer) + (x.ticker ? " (" + esc(x.ticker) + ")" : "") + "</td><td>" + codeName(x.code) + "</td><td>" + n(x.shares) + "</td><td>" + price(x.price) + "</td><td>" + n(x.owned_after) + "</td></tr>";
+      }).join("") + "</table>";
+    out.querySelectorAll("tr[data-q]").forEach(function (tr) {
+      tr.onclick = function () { document.getElementById("tr_q").value = tr.getAttribute("data-q"); showTrades(); };
+    });
+  }
+
+  async function showTrades() {
+    var q = document.getElementById("tr_q").value.trim();
+    var out = document.getElementById("tr_out");
+    if (q.length < 2) { out.textContent = "Type a company name or ticker."; return; }
+    out.textContent = "Loading...";
+    var s = await sb.rpc("mt_admin_trades_summary", { q: q });
+    if (s.error) { out.textContent = "Could not load: " + s.error.message; return; }
+    var sums = s.data || [];
+    if (!sums.length) { out.innerHTML = "No Form 4 trades found for “" + esc(q) + "”. Berkshire files Form 4 only where it owns more than 10%; check the 13F history above instead."; return; }
+    var l = await sb.rpc("mt_admin_trades_list", { q: q, max_rows: 500 });
+    var list = (l.data || []);
+    var html = sums.map(function (x) {
+      return '<div class="panel" style="margin:0 0 12px 0"><h3 style="margin-top:0">' + esc(x.issuer) + (x.ticker ? " (" + esc(x.ticker) + ")" : "") + "</h3>" +
+        "<p>Trades from " + esc(x.first_trade) + " to " + esc(x.last_trade) + ".</p>" +
+        "<table><tr><th></th><th>Trades</th><th>Shares</th><th>Average price</th><th>Total</th></tr>" +
+        "<tr><td>Bought</td><td>" + n(x.buys) + "</td><td>" + n(x.shares_bought) + "</td><td>" + price(x.avg_buy_price) + "</td><td>" + money(x.cost) + "</td></tr>" +
+        "<tr><td>Sold</td><td>" + n(x.sells) + "</td><td>" + n(x.shares_sold) + "</td><td>" + price(x.avg_sell_price) + "</td><td>" + money(x.proceeds) + "</td></tr></table>" +
+        "<p>Shares held after the latest reported trade: <b>" + n(x.latest_owned) + "</b></p></div>";
+    }).join("");
+    html += "<h3>All trades (" + list.length + (list.length >= 500 ? ", first 500" : "") + ")</h3><table><tr><th>Date</th><th>Ticker</th><th>Type</th><th>Shares</th><th>Price</th><th>Held after</th></tr>" +
+      list.map(function (x) {
+        return "<tr><td>" + esc(x.trans_date) + "</td><td>" + esc(x.ticker || "") + "</td><td>" + codeName(x.code) + (x.derivative ? " (derivative)" : "") + "</td><td>" + n(x.shares) + "</td><td>" + price(x.price) + "</td><td>" + n(x.owned_after) + "</td></tr>";
+      }).join("") + "</table>";
+    out.innerHTML = html;
+  }
+
+  new MutationObserver(function () {
+    enhance();
+    var st = document.getElementById("lib_stats");
+    if (st && st.innerHTML.indexOf("berkshire_10k") >= 0) st.innerHTML = st.innerHTML.split("berkshire_10k").join("Form 10-K annual reports");
+  }).observe(app, { childList: true, subtree: true });
+})();
