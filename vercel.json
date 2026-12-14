@@ -1,17 +1,88 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/mcp", "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/mcp" },
-    { "source": "/mcp/:token", "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/mcp/:token" },
-    { "source": "/.well-known/oauth-protected-resource", "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/oauth/.well-known/oauth-protected-resource" },
-    { "source": "/.well-known/oauth-protected-resource/:path*", "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/oauth/.well-known/oauth-protected-resource" },
-    { "source": "/.well-known/oauth-authorization-server", "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/oauth/.well-known/oauth-authorization-server" },
-    { "source": "/.well-known/oauth-authorization-server/:path*", "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/oauth/.well-known/oauth-authorization-server" },
-    { "source": "/.well-known/openid-configuration", "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/oauth/.well-known/openid-configuration" },
-    { "source": "/oauth/:path*", "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/oauth/:path*" }
+    {
+      "source": "/mcp",
+      "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/mcp"
+    },
+    {
+      "source": "/mcp/:token",
+      "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/mcp/:token"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource",
+      "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/oauth/.well-known/oauth-protected-resource"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource/:path*",
+      "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/oauth/.well-known/oauth-protected-resource"
+    },
+    {
+      "source": "/.well-known/oauth-authorization-server",
+      "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/oauth/.well-known/oauth-authorization-server"
+    },
+    {
+      "source": "/.well-known/oauth-authorization-server/:path*",
+      "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/oauth/.well-known/oauth-authorization-server"
+    },
+    {
+      "source": "/.well-known/openid-configuration",
+      "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/oauth/.well-known/openid-configuration"
+    },
+    {
+      "source": "/oauth/:path*",
+      "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/oauth/:path*"
+    }
   ],
   "headers": [
-    { "source": "/admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/authorize", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "X-Frame-Options", "value": "DENY" }] }
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/authorize",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    },
+    {
+      "source": "/connect",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/mcp/:token",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)text/html(.*)"
+        }
+      ],
+      "destination": "/connect?k=:token",
+      "permanent": false
+    }
   ]
 }
