@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sign in to Matya Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#14213d; --text:#1f2937; --muted:#5b6474; --line:#e3e6ec; --soft:#f5f6f8; --accent:#b8863b; --bad:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter, system-ui, sans-serif; color:var(--text); background:#fbfaf7; line-height:1.55; font-size:16px; }
+  .wrap { max-width:440px; margin:0 auto; padding:48px 22px 60px; }
+  .brand { font-family:Fraunces, Georgia, serif; font-size:22px; color:var(--ink); text-decoration:none; font-weight:600; }
+  .brand span { color:var(--accent); }
+  h1 { font-family:Fraunces, Georgia, serif; color:var(--ink); font-size:28px; line-height:1.2; margin:30px 0 8px; }
+  .lead { color:var(--muted); margin:0 0 22px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; }
+  label { display:block; font-size:14px; font-weight:600; color:var(--ink); margin:0 0 6px; }
+  input { width:100%; font:inherit; padding:11px 12px; border:1px solid var(--line); border-radius:8px; margin:0 0 16px; background:#fff; }
+  input:focus { outline:2px solid #c9d3e6; border-color:#9fb0cf; }
+  .btn { width:100%; background:var(--ink); color:#fff; border:none; border-radius:8px; padding:12px 18px; font:inherit; font-weight:600; cursor:pointer; }
+  .btn[disabled] { opacity:.6; cursor:default; }
+  .err { color:var(--bad); font-size:14.5px; margin:12px 0 0; }
+  .muted { color:var(--muted); font-size:13.5px; }
+  .app { font-weight:600; color:var(--ink); }
+  footer { color:var(--muted); font-size:12.5px; margin-top:26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="/">Matya <span>Tech</span></a>
+  <h1>Sign in to Matya Tech</h1>
+  <p class="lead" id="who">Checking the request...</p>
+  <div class="card" id="box" style="display:none">
+    <form id="f">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button class="btn" id="go" type="submit">Sign in and connect</button>
+      <p class="err" id="err"></p>
+    </form>
+    <p class="muted" style="margin:14px 0 0">Use the email you subscribed with and the password you set after checkout. Forgot it? Email <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a>.</p>
+  </div>
+  <p class="muted" style="margin-top:16px">Connecting gives the app read access to Matya Tech research under your membership, and lets it send management questions you approve. You can remove the connector at any time in the app.</p>
+  <footer>Matya Tech research is for research and educational purposes only. It is not investment advice.</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  var sb = supabase.createClient("https://wkzrocprjwlyauneewal.supabase.co", "sb_publishable_HVhWmXuR2MnSUG3dQYk0Hg_JhpjYecV", { auth: { persistSession: false } });
+  var q = new URLSearchParams(location.search);
+  var P = { client_id: q.get("client_id") || "", redirect_uri: q.get("redirect_uri") || "", state: q.get("state") || "", code_challenge: q.get("code_challenge") || "", code_challenge_method: q.get("code_challenge_method") || "", resource: q.get("resource") || "", response_type: q.get("response_type") || "" };
+  var who = document.getElementById("who"), box = document.getElementById("box"), err = document.getElementById("err"), go = document.getElementById("go");
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function post(path, body) {
+    return fetch("/oauth/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { d._status = r.status; return d; }); });
+  }
+  if (P.response_type !== "code" || !P.client_id || !P.redirect_uri) {
+    who.innerHTML = "This page opens from your AI app when you connect Matya Tech. To connect, add <b>https://www.matyatech.com/mcp</b> as a connector in Claude or ChatGPT.";
+  } else {
+    post("client-info", { client_id: P.client_id, redirect_uri: P.redirect_uri }).then(function (d) {
+      if (!d.ok) { who.innerHTML = '<span class="err">' + esc(d.error || "This sign-in request is not valid.") + "</span>"; return; }
+      who.innerHTML = '<span class="app">' + esc(d.client_name || "Your AI app") + "</span> wants to connect to your Matya Tech research membership.";
+      box.style.display = "block";
+      document.getElementById("email").focus();
+    }).catch(function () { who.innerHTML = '<span class="err">Could not reach Matya Tech. Please try again.</span>'; });
+  }
+  document.getElementById("f").onsubmit = function (e) {
+    e.preventDefault();
+    err.textContent = ""; go.disabled = true; go.textContent = "Signing in...";
+    sb.auth.signInWithPassword({ email: document.getElementById("email").value.trim(), password: document.getElementById("pw").value }).then(function (r) {
+      if (r.error || !r.data.session) throw new Error("Wrong email or password.");
+      return post("approve", Object.assign({}, P, { access_token: r.data.session.access_token }));
+    }).then(function (d) {
+      if (!d.redirect) throw new Error(d.error || "Could not complete sign-in.");
+      go.textContent = "Connected. Returning to your app...";
+      location.href = d.redirect;
+    }).catch(function (x) {
+      err.textContent = x.message || "Something went wrong. Please try again.";
+      go.disabled = false; go.textContent = "Sign in and connect";
+    });
+  };
+</script>
+</body>
+</html>
