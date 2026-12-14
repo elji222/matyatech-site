@@ -117,3 +117,128 @@
     };
   });
 })();
+
+// Matya Tech admin: "Library" tab (Buffett letters, case write-ups, Berkshire 13F portfolio).
+(function () {
+  var navEl = document.getElementById("nav");
+  var signoutBtn = document.getElementById("signout");
+  var lbtn = document.createElement("button");
+  lbtn.textContent = "Library";
+  navEl.insertBefore(lbtn, navEl.querySelector('button[data-v="members"]') || signoutBtn);
+  navEl.addEventListener("click", function (e) {
+    if (e.target !== lbtn && e.target.closest("button")) lbtn.classList.remove("on");
+  });
+  lbtn.addEventListener("click", function () {
+    navEl.querySelectorAll("button").forEach(function (b) { b.classList.remove("on"); });
+    lbtn.classList.add("on");
+    viewLibrary();
+  });
+
+  function money(v) {
+    v = Number(v) || 0;
+    if (v >= 1e9) return "$" + (v / 1e9).toFixed(2) + "B";
+    if (v >= 1e6) return "$" + (v / 1e6).toFixed(1) + "M";
+    return "$" + Math.round(v).toLocaleString("en-US");
+  }
+  function n(v) { return Math.round(Number(v) || 0).toLocaleString("en-US"); }
+  var CORPUS_NAMES = { buffett: "Buffett and Munger letters", buffett_cases: "Buffett case write-ups" };
+
+  async function viewLibrary() {
+    app.innerHTML = '<h1>Library</h1><p class="sub">What the connector knows about Buffett: his letters, our case write-ups, and Berkshire’s stock portfolio from SEC filings.</p>' +
+      '<div class="panel"><h2>Buffett library</h2><div id="lib_stats">Loading...</div>' +
+      '<div class="row" style="margin-top:12px"><div><label>Show</label><select id="lib_corpus"><option value="buffett_cases">Case write-ups</option><option value="buffett">Letters</option></select></div><div></div></div>' +
+      '<div id="lib_docs" style="margin-top:12px"></div><div id="lib_view"></div></div>' +
+      '<div class="panel"><h2>Berkshire portfolio (SEC 13F filings)</h2>' +
+      '<div class="row"><div><label>Quarter</label><select id="pf_period"></select></div>' +
+      '<div><label>View</label><select id="pf_mode"><option value="holdings">Holdings</option><option value="changes">Changes vs previous quarter</option></select></div>' +
+      '<div><label>Stock history (name or CUSIP)</label><input id="pf_stock" placeholder="e.g. apple, coca cola, bank of amer"></div></div>' +
+      '<div class="actions"><button class="btn" id="pf_go">Show</button><button class="btn ghost" id="pf_hist">Show stock history</button></div>' +
+      '<div id="pf_out" style="margin-top:14px">Loading...</div>' +
+      '<p class="hint">13F covers US-listed stocks managed by Berkshire and its investment managers, not its wholly owned businesses. Filings before 2013 were plain text and may have small gaps.</p></div>';
+
+    var st = await sb.rpc("mt_admin_library_stats");
+    document.getElementById("lib_stats").innerHTML = (st.data || []).map(function (s) {
+      return '<div><b>' + esc(CORPUS_NAMES[s.corpus] || s.corpus) + ':</b> ' + s.documents + ' documents, ' + s.chunks + ' searchable passages' + (s.first_year ? ' (' + s.first_year + '–' + s.last_year + ')' : '') + '</div>';
+    }).join("") || '<p class="muted">Nothing loaded.</p>';
+    document.getElementById("lib_corpus").onchange = loadDocs;
+    loadDocs();
+
+    var pr = await sb.rpc("mt_admin_portfolio_periods");
+    var periods = (pr.data || []).slice().reverse();
+    document.getElementById("pf_period").innerHTML = periods.map(function (p) {
+      return '<option value="' + p.period + '">' + p.period + ' (' + p.positions + ' positions, ' + money(p.total_value) + ')</option>';
+    }).join("");
+    document.getElementById("pf_go").onclick = showPortfolio;
+    document.getElementById("pf_hist").onclick = showHistory;
+    document.getElementById("pf_stock").onkeydown = function (e) { if (e.key === "Enter") showHistory(); };
+    showPortfolio();
+  }
+
+  async function loadDocs() {
+    var corpus = val("lib_corpus");
+    var r = await sb.from("mt_documents").select("id,title,doc_year,visibility").eq("corpus", corpus).order("doc_year", { ascending: true });
+    var docs = r.data || [];
+    document.getElementById("lib_view").innerHTML = "";
+    document.getElementById("lib_docs").innerHTML = !docs.length ? '<p class="muted">None.</p>' :
+      '<div style="max-height:320px;overflow:auto"><table><tr><th>Year</th><th>Title</th><th>Visible to</th></tr>' +
+      docs.map(function (d) { return '<tr class="click" data-doc="' + d.id + '"><td>' + esc(d.doc_year || "") + "</td><td>" + esc(d.title) + "</td><td>" + visTag(d.visibility) + "</td></tr>"; }).join("") +
+      "</table></div>";
+    document.querySelectorAll("#lib_docs tr[data-doc]").forEach(function (tr) {
+      tr.onclick = async function () {
+        var d = (await sb.from("mt_documents").select("title,text_content,source").eq("id", tr.getAttribute("data-doc")).single()).data;
+        document.getElementById("lib_view").innerHTML = '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px"><h2>' + esc(d.title) + '</h2><p class="hint">' + esc(d.source || "") + '</p>' +
+          '<div style="white-space:pre-wrap;max-height:480px;overflow:auto;background:var(--soft);padding:14px;border-radius:8px;font-size:14px">' + esc(d.text_content || "") + "</div>" +
+          '<div class="actions"><button class="btn ghost small" id="lib_edit">Edit in Documents</button></div></div>';
+        document.getElementById("lib_edit").onclick = function () { editDocument(tr.getAttribute("data-doc"), null); };
+        document.getElementById("lib_view").scrollIntoView({ behavior: "smooth" });
+      };
+    });
+  }
+
+  async function showPortfolio() {
+    var out = document.getElementById("pf_out");
+    out.innerHTML = "Loading...";
+    var p = val("pf_period") || null;
+    if (val("pf_mode") === "changes") {
+      var c = await sb.rpc("mt_admin_portfolio_changes", { p: p });
+      var rows = c.data || [];
+      if (!rows.length) { out.innerHTML = '<p class="muted">No changes.</p>'; return; }
+      out.innerHTML = '<p><b>' + rows[0].prev_period + ' → ' + rows[0].period + '</b></p><table><tr><th>Company</th><th>Change</th><th>Shares before</th><th>Shares after</th><th>Value now</th></tr>' +
+        rows.map(function (r) {
+          var color = r.change === "new position" || r.change === "added" ? "var(--ok)" : "var(--bad)";
+          return "<tr><td>" + esc(r.issuer) + '</td><td style="color:' + color + '">' + esc(r.change) + "</td><td>" + n(r.shares_before) + "</td><td>" + n(r.shares_after) + "</td><td>" + money(r.value_after) + "</td></tr>";
+        }).join("") + "</table>";
+      return;
+    }
+    var h = await sb.rpc("mt_admin_portfolio_holdings", { p: p, max_results: 100 });
+    var hs = h.data || [];
+    if (!hs.length) { out.innerHTML = '<p class="muted">No data.</p>'; return; }
+    out.innerHTML = '<p><b>' + hs[0].period + '</b> – click a company for its full history</p><table><tr><th>#</th><th>Company</th><th>Shares</th><th>Value</th><th>% of portfolio</th></tr>' +
+      hs.map(function (r) { return '<tr class="click" data-cusip="' + esc(r.cusip) + '"><td>' + r.rank + "</td><td>" + esc(r.issuer) + "</td><td>" + n(r.shares) + "</td><td>" + money(r.value_usd) + "</td><td>" + r.pct + "%</td></tr>"; }).join("") + "</table>";
+    out.querySelectorAll("tr[data-cusip]").forEach(function (tr) {
+      tr.onclick = function () { document.getElementById("pf_stock").value = tr.getAttribute("data-cusip"); showHistory(); };
+    });
+  }
+
+  async function showHistory() {
+    var q = val("pf_stock");
+    var out = document.getElementById("pf_out");
+    if (q.length < 2) { out.innerHTML = '<p class="msg err">Type a company name or CUSIP.</p>'; return; }
+    out.innerHTML = "Loading...";
+    var r = await sb.rpc("mt_admin_portfolio_history", { q: q });
+    var rows = r.data || [];
+    if (!rows.length) { out.innerHTML = '<p class="muted">No Berkshire position matches “' + esc(q) + '”. 13F names are abbreviated (e.g. “bank of amer”, “international business”).</p>'; return; }
+    var groups = {}, order = [];
+    rows.forEach(function (x) { if (!groups[x.cusip]) { groups[x.cusip] = []; order.push(x.cusip); } groups[x.cusip].push(x); });
+    out.innerHTML = order.map(function (k) {
+      var g = groups[k];
+      return '<h2 style="margin-top:10px">' + esc(g[g.length - 1].issuer || g[0].issuer) + ' <span class="muted" style="font-size:13px">CUSIP ' + esc(k) + "</span></h2>" +
+        '<div style="max-height:420px;overflow:auto"><table><tr><th>Quarter</th><th>Shares</th><th>Change</th><th>Value</th><th>% of portfolio</th></tr>' +
+        g.map(function (x) {
+          var ch = x.share_change == null ? "-" : (Number(x.share_change) > 0 ? "+" : "") + n(x.share_change);
+          var color = x.share_change > 0 ? "var(--ok)" : x.share_change < 0 ? "var(--bad)" : "inherit";
+          return "<tr><td>" + x.period + "</td><td>" + n(x.shares) + '</td><td style="color:' + color + '">' + ch + "</td><td>" + money(x.value_usd) + "</td><td>" + (x.pct || 0) + "%</td></tr>";
+        }).join("") + "</table></div>";
+    }).join("");
+  }
+})();
