@@ -329,3 +329,55 @@
     if (st && st.innerHTML.indexOf("berkshire_10k") >= 0) st.innerHTML = st.innerHTML.split("berkshire_10k").join("Form 10-K annual reports");
   }).observe(app, { childList: true, subtree: true });
 })();
+
+// Matya Tech admin: "Payments" tab - Stripe key (stored in the database vault, never shown again) and the payment links.
+(function () {
+  var navEl = document.getElementById("nav");
+  var signoutBtn = document.getElementById("signout");
+  var pbtn = document.createElement("button");
+  pbtn.textContent = "Payments";
+  navEl.insertBefore(pbtn, navEl.querySelector('button[data-v="members"]') || signoutBtn);
+  navEl.addEventListener("click", function (e) {
+    if (e.target !== pbtn && e.target.closest("button")) pbtn.classList.remove("on");
+  });
+  pbtn.addEventListener("click", function () {
+    navEl.querySelectorAll("button").forEach(function (b) { b.classList.remove("on"); });
+    pbtn.classList.add("on");
+    viewPayments();
+  });
+  var LINKS = [
+    { name: "Explorer, $39 / month", url: "https://buy.stripe.com/fZu6oBb98eJoaDb79Cfbq09" },
+    { name: "Deep coverage, $749 / month", url: "https://buy.stripe.com/cNicMZ2CC6cSaDb0Lefbq0a" }
+  ];
+  async function viewPayments() {
+    app.innerHTML = '<h1>Payments</h1><p class="sub">Stripe account: Matya, Inc. New members pay through these links and are sent to the welcome page to set their password.</p>' +
+      '<div class="panel"><h2>Payment links</h2><table><tr><th>Plan</th><th>Link</th><th></th></tr>' +
+      LINKS.map(function (l, i) { return "<tr><td>" + esc(l.name) + '</td><td><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.url) + '</a></td><td><button class="btn ghost small" data-copylink="' + i + '">Copy</button></td></tr>'; }).join("") +
+      "</table></div>" +
+      '<div class="panel"><h2>Stripe key</h2><div id="pk_status">Checking...</div>' +
+      '<p class="hint">Create a <b>restricted key</b> in Stripe: Developers, then API keys, then "Create restricted key". Give it <b>Read</b> access to <b>Checkout Sessions</b> and <b>Subscriptions</b>, and nothing else. Paste it here. It is stored encrypted and is never shown again.</p>' +
+      '<div class="row"><div><label>Restricted key (starts with rk_live_)</label><input id="pk_val" type="password" autocomplete="off" placeholder="rk_live_..."></div><div></div></div>' +
+      '<div class="actions"><button class="btn" id="pk_save">Save key</button></div><div id="pk_msg" class="hint"></div></div>';
+    app.querySelectorAll("button[data-copylink]").forEach(function (b) {
+      b.onclick = function () { navigator.clipboard.writeText(LINKS[Number(b.getAttribute("data-copylink"))].url).then(function () { b.textContent = "Copied"; }); };
+    });
+    document.getElementById("pk_save").onclick = async function () {
+      var v = document.getElementById("pk_val").value.trim();
+      var msg = document.getElementById("pk_msg");
+      if (!v) { msg.textContent = "Paste the key first."; return; }
+      var r = await sb.rpc("mt_admin_set_secret", { p_name: "stripe_secret_key", p_value: v });
+      document.getElementById("pk_val").value = "";
+      msg.textContent = r.error ? "Not saved: " + r.error.message : "Saved.";
+      loadStatus();
+    };
+    loadStatus();
+  }
+  async function loadStatus() {
+    var r = await sb.rpc("mt_admin_secret_status");
+    var el = document.getElementById("pk_status");
+    if (!el) return;
+    if (r.error) { el.textContent = "Could not check: " + r.error.message; return; }
+    var s = (r.data || [])[0];
+    el.innerHTML = s && s.is_set ? "<p>Key saved (" + esc(s.kind || "unknown type") + "), last updated " + esc(String(s.updated_at).slice(0, 10)) + ".</p>" : "<p><b>No key saved yet.</b> Checkout will not work until you add one.</p>";
+  }
+})();
