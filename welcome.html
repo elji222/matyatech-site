@@ -41,8 +41,8 @@
     <div class="card">
       <h2>Claude</h2>
       <ol>
-        <li>Easiest: use the "Add to Claude" button above. Or open Claude (claude.ai or the desktop app) and go to Settings, then Connectors.</li>
-        <li>Choose "Add custom connector", name it "Matya Tech", and paste your link.</li>
+        <li>Easiest: use the "Add to Claude" button above. Or open Claude (claude.ai or the desktop app), go to Settings, then Connectors, choose "Add custom connector", name it "Matya Tech" and paste <b>https://www.matyatech.com/mcp</b>.</li>
+        <li>Click Connect and sign in with your email and the password you just set.</li>
         <li>In a chat, turn the Matya Tech connector on and ask, for example: "Use Matya Tech to analyze Plasson with its methodology."</li>
       </ol>
     </div>
@@ -50,25 +50,32 @@
       <h2>ChatGPT</h2>
       <ol>
         <li>On a paid ChatGPT plan, open Settings, then Apps and Connectors (developer mode may need to be turned on under Advanced).</li>
-        <li>Create a new connector, paste your link as the server address, and choose no authentication.</li>
+        <li>Create a connector with the address <b>https://www.matyatech.com/mcp</b> and authentication set to OAuth, then sign in with your email and password.</li>
         <li>Turn it on in a chat and ask about any covered company.</li>
       </ol>
     </div>
     <div class="card">
-      <h2>Gemini and other tools</h2>
-      <p style="margin:0">Any AI tool that supports remote MCP servers can use your link, for example Gemini CLI, Cursor or VS Code. In Gemini CLI, add it to your settings file under "mcpServers" with "httpUrl" set to your link. The Gemini app itself may not support custom connectors yet.</p>
+      <h2>Other AI tools</h2>
+      <p style="margin:0">Tools that support remote MCP servers with sign-in (Cursor, VS Code and others) can use the same address. For tools without sign-in support, such as Gemini CLI, use your personal link below instead.</p>
+      <details style="margin-top:12px"><summary>Show my personal link</summary><div class="link" style="margin-top:10px"><code id="lnk"></code><button class="btn" id="copy">Copy</button></div><div class="warn">Anyone with this link can use your membership. Keep it private.</div></details>
     </div>
-    <p class="muted">Your link is personal. Please do not share it; it is tied to your membership and usage is monitored. Questions: <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a></p>
+    <p class="muted">Questions: <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a></p>
   </div>
 
   <footer>Matya Tech research is for research and educational purposes only. It is not investment advice or a recommendation to buy, sell or hold any security.</footer>
 </div>
 <script>
   var out = document.getElementById("out");
+  var CONNECTOR = "https://www.matyatech.com/mcp";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var sessionId = new URLSearchParams(location.search).get("session_id");
+  function addButton() {
+    return '<div class="card"><h2>2. Add Matya Tech to Claude</h2><p style="margin:0 0 12px">This opens Claude with Matya Tech filled in. Click Add, then Connect, and sign in with your email and password.</p>' +
+      '<a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=' + encodeURIComponent("Matya Tech") + '&connectorUrl=' + encodeURIComponent(CONNECTOR) + '">Add to Claude</a>' +
+      '<p class="muted" style="margin:12px 0 0">Connector address for other apps: <b>' + CONNECTOR + '</b></p></div>';
+  }
   if (!sessionId) {
-    out.innerHTML = '<h1>Welcome</h1><p class="lead">This page shows your connector link after checkout. If you already paid and lost the link, email <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a>.</p>';
+    out.innerHTML = '<h1>Welcome</h1><p class="lead">This page finishes your setup after checkout. Already a member? Add <b>' + CONNECTOR + '</b> as a connector in Claude or ChatGPT and sign in. Questions: <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a>.</p>';
   } else {
     fetch("https://wkzrocprjwlyauneewal.supabase.co/functions/v1/claim", {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session_id: sessionId })
@@ -77,14 +84,27 @@
         out.innerHTML = '<h1>Almost there</h1><p class="lead err">' + esc(d.error || "We could not confirm your payment yet.") + '</p><p><button class="btn" onclick="location.reload()">Try again</button></p>';
         return;
       }
-      out.innerHTML = '<h1>Welcome to Matya Tech Research</h1><p class="lead">Your ' + (d.tier === "deep" ? "Deep coverage" : "Explorer") + ' membership is active' + (d.email ? " for " + esc(d.email) : "") + '. Add this personal link to your AI app as a connector.</p>' +
-        '<div class="card"><h2>Using Claude? One click</h2><p style="margin:0 0 12px">This opens Claude with Matya Tech already filled in. Just click Add.</p><a class="btn" style="display:inline-block;text-decoration:none" id="addclaude" target="_blank" rel="noopener" href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=' + encodeURIComponent("Matya Tech") + '&connectorUrl=' + encodeURIComponent(d.link) + '">Add to Claude</a></div>' +
-        '<div class="card"><h2>Your connector link</h2><div class="link"><code id="lnk">' + esc(d.link) + '</code><button class="btn" id="copy">Copy</button></div>' +
-        '<div class="warn">Save this link now, for example in your password manager. Anyone with it can use your membership.</div></div>';
-      document.getElementById("copy").onclick = function () {
-        navigator.clipboard.writeText(d.link).then(function () { document.getElementById("copy").textContent = "Copied"; });
-      };
+      out.innerHTML = '<h1>Welcome to Matya Tech Research</h1><p class="lead">Your ' + (d.tier === "deep" ? "Deep coverage" : "Explorer") + ' membership is active' + (d.email ? " for " + esc(d.email) : "") + '. Two quick steps and you are in.</p>' +
+        '<div class="card" id="pwcard"><h2>1. Set your password</h2><p style="margin:0 0 12px">You will sign in with <b>' + esc(d.email || "your checkout email") + '</b> and this password whenever your AI app asks.</p>' +
+        '<form id="pwf"><input id="pw1" type="password" autocomplete="new-password" placeholder="Password (at least 10 characters)" style="width:100%;font:inherit;padding:11px 12px;border:1px solid #e3e6ec;border-radius:8px;margin:0 0 10px">' +
+        '<input id="pw2" type="password" autocomplete="new-password" placeholder="Repeat password" style="width:100%;font:inherit;padding:11px 12px;border:1px solid #e3e6ec;border-radius:8px;margin:0 0 12px">' +
+        '<button class="btn" id="pwgo" type="submit">Save password</button><p class="err" id="pwerr" style="margin:10px 0 0"></p></form></div>' + addButton();
+      document.getElementById("lnk").textContent = d.link;
+      document.getElementById("copy").onclick = function () { navigator.clipboard.writeText(d.link).then(function () { document.getElementById("copy").textContent = "Copied"; }); };
       document.getElementById("howto").style.display = "block";
+      document.getElementById("pwf").onsubmit = function (e) {
+        e.preventDefault();
+        var a = document.getElementById("pw1").value, b = document.getElementById("pw2").value, er = document.getElementById("pwerr");
+        er.textContent = "";
+        if (a.length < 10) { er.textContent = "Use at least 10 characters."; return; }
+        if (a !== b) { er.textContent = "The passwords do not match."; return; }
+        document.getElementById("pwgo").disabled = true;
+        fetch("/oauth/account", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session_id: sessionId, password: a }) })
+          .then(function (r) { return r.json(); }).then(function (x) {
+            if (x.ok) { document.getElementById("pwcard").innerHTML = '<h2>1. Password saved</h2><p style="margin:0">Sign in with <b>' + esc(x.email) + '</b> and your new password when your AI app asks.</p>'; return; }
+            er.textContent = x.error || "Could not save the password."; document.getElementById("pwgo").disabled = false;
+          }).catch(function () { er.textContent = "Could not reach the server. Please try again."; document.getElementById("pwgo").disabled = false; });
+      };
     }).catch(function () {
       out.innerHTML = '<h1>Almost there</h1><p class="lead err">We could not reach the server. Please refresh this page.</p>';
     });
