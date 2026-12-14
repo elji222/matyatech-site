@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help: using Matya Tech in Claude and ChatGPT</title>
+<meta name="description" content="How to connect Matya Tech Research to Claude, ChatGPT and other AI apps, what you can ask, the tools it provides and where the data comes from.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#14213d; --text:#1f2937; --muted:#5b6474; --line:#e3e6ec; --soft:#f5f6f8; --accent:#b8863b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter, system-ui, sans-serif; color:var(--text); background:#fbfaf7; line-height:1.65; font-size:16px; }
+  .wrap { max-width:780px; margin:0 auto; padding:44px 22px 70px; }
+  .brand { font-family:Fraunces, Georgia, serif; font-size:22px; color:var(--ink); text-decoration:none; font-weight:600; }
+  .brand span { color:var(--accent); }
+  h1 { font-family:Fraunces, Georgia, serif; color:var(--ink); font-size:36px; line-height:1.15; margin:30px 0 8px; }
+  h2 { font-family:Fraunces, Georgia, serif; color:var(--ink); font-size:24px; margin:38px 0 10px; }
+  h3 { color:var(--ink); font-size:17px; margin:22px 0 6px; }
+  .lead { color:var(--muted); font-size:18px; margin:0 0 20px; }
+  code, .addr { background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:2px 7px; font-size:14.5px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 22px; margin:14px 0; }
+  table { width:100%; border-collapse:collapse; font-size:15px; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:var(--soft); color:var(--ink); font-weight:600; }
+  tr:last-child td { border-bottom:none; }
+  td:first-child { white-space:nowrap; font-weight:500; color:var(--ink); }
+  ul, ol { padding-left:22px; }
+  li { margin:5px 0; }
+  .ex { font-style:italic; color:var(--ink); }
+  nav.toc { font-size:15px; color:var(--muted); }
+  nav.toc a { color:var(--ink); }
+  footer { color:var(--muted); font-size:13.5px; margin-top:44px; border-top:1px solid var(--line); padding-top:18px; }
+  a { color:#24408e; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="/">Matya <span>Tech</span></a>
+  <h1>Using Matya Tech in your AI app</h1>
+  <p class="lead">Matya Tech Research connects Claude, ChatGPT and other AI apps to research on Tel Aviv-listed small caps, a Buffett-style method, Warren Buffett's complete shareholder letters, Berkshire Hathaway's portfolio and trades, and financial statements of SEC-filing companies.</p>
+  <nav class="toc">On this page: <a href="#connect">Connect</a> · <a href="#examples">What to ask</a> · <a href="#tools">Tools</a> · <a href="#data">Data sources</a> · <a href="#account">Your account</a> · <a href="#limits">Limits</a> · <a href="#support">Support</a></nav>
+
+  <h2 id="connect">Connect</h2>
+  <p>You need an active Matya Tech membership (<a href="/">see plans</a>). After checkout you set a password for the email you paid with. Then add the connector address to your app:</p>
+  <p><span class="addr">https://www.matyatech.com/mcp</span></p>
+  <div class="card">
+    <h3 style="margin-top:4px">Claude (claude.ai, desktop and mobile)</h3>
+    <ol>
+      <li>Open Settings, then Connectors, and choose <b>Add custom connector</b>.</li>
+      <li>Name it "Matya Tech" and paste the address above.</li>
+      <li>Click <b>Connect</b>. A Matya Tech sign-in page opens: enter your email and password.</li>
+      <li>In a chat, make sure Matya Tech is turned on in the tools menu, then ask your question.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:4px">ChatGPT</h3>
+    <ol>
+      <li>On a plan that supports connectors, open Settings, then Apps and Connectors. Custom connectors may require developer mode (under Advanced).</li>
+      <li>Create a connector with the address above and authentication set to <b>OAuth</b>.</li>
+      <li>Sign in with your Matya Tech email and password, then turn the connector on in a chat.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:4px">Other apps</h3>
+    <p style="margin:0">Any app that supports remote MCP servers with OAuth sign-in (for example Cursor or VS Code) can use the same address. Apps without sign-in support can use the personal link shown on your welcome page; keep that link private.</p>
+  </div>
+
+  <h2 id="examples">What to ask</h2>
+  <p>Mention Matya Tech in your request the first time, so your app knows to use it. Examples:</p>
+  <div class="card">
+    <h3 style="margin-top:4px">1. Analyze a covered Tel Aviv company</h3>
+    <p class="ex">"Use Matya Tech to analyze Shufersal with its methodology. What would Buffett think of its economics?"</p>
+    <p>Your app reads the Matya Tech method and scorecard, Matya Tech's notes on the company, and relevant passages from Buffett's letters, then gives a structured analysis with sources. If a key question can only be answered by management, it may offer to send it to Matya Tech for a future management meeting, and sends it only if you agree.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:4px">2. Learn how Buffett thought about a topic</h3>
+    <p class="ex">"Using Matya Tech, how did Buffett think about share buybacks, and which of his decisions show it?"</p>
+    <p>Your app searches every Buffett shareholder letter since 1977, the Owner's Manual and Charlie Munger's Wesco letters, plus Matya Tech's case write-ups (See's Candies, GEICO, Coca-Cola, Apple, IBM, Kraft Heinz and others), and answers with the letter and year for each point.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:4px">3. Check what Berkshire actually did</h3>
+    <p class="ex">"With Matya Tech, show when Berkshire bought and sold Apple, and what Buffett wrote about it at the time."</p>
+    <p>Your app combines Berkshire's quarterly 13F holdings since 1999, its Form 4 trade reports with exact dates and prices, and the letters from the same years.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:4px">4. Judge a US-listed business on its numbers</h3>
+    <p class="ex">"Use Matya Tech to pull ten years of Coca-Cola's financials and assess them the way Buffett would."</p>
+    <p>Your app retrieves up to 15 years of annual figures filed with the SEC, with return on equity and capital, free cash flow, owner earnings, debt measures and warning flags already computed.</p>
+  </div>
+
+  <h2 id="tools">Tools</h2>
+  <p>All tools only read data, except the last one, which sends a question to Matya Tech when you approve it.</p>
+  <table>
+    <tr><th>Tool</th><th>What it does</th></tr>
+    <tr><td>Matya Tech methodology</td><td>The investment method: quick filter, management scorecard, promises-versus-delivery tracking, valuation and margin of safety, red flags.</td></tr>
+    <tr><td>List covered companies</td><td>Tel Aviv-listed companies Matya Tech covers, with sector, coverage depth and last update.</td></tr>
+    <tr><td>Company research</td><td>Matya Tech's profile, scorecard, dated notes and documents for one company.</td></tr>
+    <tr><td>Search Matya Tech research</td><td>Keyword search across notes, methodology and documents.</td></tr>
+    <tr><td>Read a document</td><td>The text of a Matya Tech document or case write-up.</td></tr>
+    <tr><td>Search the Buffett library</td><td>Search by meaning or keywords across Buffett's letters, Munger's Wesco letters, Matya Tech case write-ups and, on request, Berkshire's Form 10-K annual reports since 1998.</td></tr>
+    <tr><td>Berkshire portfolio (13F)</td><td>Berkshire's holdings each quarter since 1999, quarter-to-quarter changes, and the history of any one stock.</td></tr>
+    <tr><td>Berkshire trades (Form 4)</td><td>Berkshire's purchases and sales with dates and prices in companies where it owns more than 10%.</td></tr>
+    <tr><td>Company financials (SEC)</td><td>Up to 15 years of annual financial statements for companies that file with the SEC, with Buffett-style measures.</td></tr>
+    <tr><td>Send a question for management</td><td>Sends a neutral question about a company to Matya Tech to consider for its next management meeting. Used only after you agree; it does not include your name or holdings.</td></tr>
+  </table>
+
+  <h2 id="data">Data sources</h2>
+  <ul>
+    <li><b>Matya Tech research:</b> Matya Tech's own analysis and notes from meetings with company management. Meeting notes contain only information the company has made public; Matya Tech does not receive or share inside information.</li>
+    <li><b>Buffett library:</b> Berkshire Hathaway shareholder letters (berkshirehathaway.com) and Wesco Financial letters. Answers quote only short phrases and cite the letter and year.</li>
+    <li><b>SEC data:</b> Berkshire's 13F, Form 4 and 10-K filings, and company financial statements from SEC EDGAR structured data. Security names are matched using OpenFIGI.</li>
+  </ul>
+
+  <h2 id="account">Your account</h2>
+  <ul>
+    <li><b>Sign-in:</b> your app keeps you signed in. If your membership ends, the connection stops working.</li>
+    <li><b>Forgot your password:</b> email <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a> from the address you subscribed with.</li>
+    <li><b>Disconnect:</b> remove the connector in your app's settings at any time.</li>
+    <li><b>Cancel or change your membership:</b> email us; billing is handled by Stripe.</li>
+    <li><b>Your data:</b> see the <a href="/privacy">privacy policy</a>.</li>
+  </ul>
+
+  <h2 id="limits">Limits</h2>
+  <ul>
+    <li>Coverage of Tel Aviv companies is selective and grows over time. Financial statements for companies listed only in Tel Aviv are not yet included.</li>
+    <li>Market prices are not included. To value a company, give your app the current price or market value.</li>
+    <li>Each membership has a fair-use limit of 400 tool calls a day.</li>
+    <li>Analyses describe how Buffett's published principles apply; they are not Warren Buffett's or Berkshire Hathaway's views. Matya Tech is not affiliated with Berkshire Hathaway.</li>
+  </ul>
+
+  <h2 id="support">Support</h2>
+  <p>Email <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a>. We usually reply within two business days (Sunday to Thursday, Israel time).</p>
+
+  <footer>Matya Tech research is for research and educational purposes only. It is not investment advice or a recommendation to buy, sell or hold any security. · <a href="/privacy">Privacy policy</a> · <a href="/">Home</a></footer>
+</div>
+</body>
+</html>
