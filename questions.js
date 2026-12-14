@@ -90,3 +90,30 @@
     });
   }
 })();
+
+// Matya Tech admin: "Settings" tab.
+(function () {
+  var navEl = document.getElementById("nav");
+  var signoutBtn = document.getElementById("signout");
+  var sbtn = document.createElement("button");
+  sbtn.textContent = "Settings";
+  navEl.insertBefore(sbtn, signoutBtn);
+  navEl.addEventListener("click", function (e) {
+    if (e.target !== sbtn && e.target.closest("button")) sbtn.classList.remove("on");
+  });
+  sbtn.addEventListener("click", async function () {
+    navEl.querySelectorAll("button").forEach(function (b) { b.classList.remove("on"); });
+    sbtn.classList.add("on");
+    var r = await sb.from("mt_settings").select("value").eq("key", "sec_user_agent").maybeSingle();
+    app.innerHTML = '<h1>Settings</h1><div class="panel"><h2>SEC contact</h2>' +
+      '<p class="sub">The SEC requires a name and a contact email on every automated request to its EDGAR data. Write your company name, a space, then your email.</p>' +
+      '<label>SEC user agent</label><input id="s_sec" placeholder="Company name and contact email" value="' + esc(r.data ? r.data.value : "") + '">' +
+      '<div class="actions"><button class="btn" id="s_save">Save</button></div><div id="m" class="msg"></div></div>';
+    document.getElementById("s_save").onclick = async function () {
+      var v = val("s_sec");
+      if (v.indexOf("@") < 0) return setMsg("m", "Include a contact email.", true);
+      var u = await sb.from("mt_settings").upsert({ key: "sec_user_agent", value: v, updated_at: new Date().toISOString() });
+      setMsg("m", u.error ? u.error.message : "Saved.", !!u.error);
+    };
+  });
+})();
