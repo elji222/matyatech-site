@@ -183,7 +183,10 @@
       .guard .eyebrow { color:#d9b36c; }
       .guard h2 { color:#fff; }
       .guard .section-head p { color:#b9c0d0; }
-      .guard-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:18px; }
+      .guard-grid { display:grid; grid-template-columns:repeat(5, 1fr); gap:14px; }
+      .gcard { padding:18px !important; }
+      @media (max-width: 1000px) { .guard-grid { grid-template-columns:repeat(2, 1fr); } }
+      @media (max-width: 560px) { .guard-grid { grid-template-columns:1fr; } }
       .gcard { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:22px; display:flex; flex-direction:column; }
       .gcard .stat { font-family:Fraunces, Georgia, serif; font-size:30px; color:#d9b36c; line-height:1.1; margin:0 0 6px; }
       .gcard h3 { color:#fff; font-size:17px; margin:0 0 8px; }
