@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TASE small caps report, 18 Dec 2026 | Matya Tech</title>
+<meta name="description" content="Sizes, sectors and trading liquidity of small companies listed on the Tel Aviv Stock Exchange, as of 18 December 2026.">
+<meta property="og:title" content="TASE small caps: who they are and how they trade">
+<meta property="og:description" content="Sizes, sectors and trading liquidity of small companies on the Tel Aviv Stock Exchange, 18 Dec 2026.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+  :root {
+    --ink:#14213d; --text:#1f2937; --muted:#5b6474; --line:#e3e6ec;
+    --paper:#ffffff; --soft:#f5f6f8; --accent:#b8863b; --accent-dark:#946a2b;
+    --c0:#14213d; --c1:#b8863b; --c2:#4f8a8b;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--text); background:var(--paper); line-height:1.6; font-size:16px; }
+  a { color:inherit; }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 24px; }
+  h1, h2 { font-family:Fraunces, Georgia, serif; color:var(--ink); font-weight:600; letter-spacing:-0.01em; }
+  header { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .bar { display:flex; align-items:center; justify-content:space-between; height:68px; }
+  .brand { font-family:Fraunces, Georgia, serif; font-size:22px; font-weight:600; color:var(--ink); text-decoration:none; }
+  .brand span { color:var(--accent); }
+  .back { font-size:15px; color:var(--muted); text-decoration:none; }
+  .back:hover { color:var(--ink); }
+
+  .hero { padding:64px 0 40px; background:linear-gradient(180deg, #fbfaf7 0%, #ffffff 100%); border-bottom:1px solid var(--line); }
+  .eyebrow { font-size:13px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-dark); margin:0 0 14px; }
+  .hero h1 { font-size:clamp(32px, 4.6vw, 50px); line-height:1.1; margin:0 0 18px; max-width:860px; }
+  .lede { font-size:19px; color:var(--muted); max-width:760px; margin:0; }
+  .lede b { color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
+  .asof { font-size:14px; color:var(--muted); margin:18px 0 0; }
+
+  main { padding:40px 0 72px; }
+  .stack { display:flex; flex-direction:column; gap:22px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; min-width:0; }
+  .kpi-label { font-size:13.5px; color:var(--muted); }
+  .kpi-val { font-family:Fraunces, Georgia, serif; font-size:32px; color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; margin-top:4px; white-space:nowrap; }
+  .kpi-note { font-size:13px; color:var(--muted); margin-top:2px; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:22px; }
+  .card h2 { font-size:22px; margin:0; line-height:1.25; }
+  .desc { font-size:14px; color:var(--muted); margin:4px 0 16px; }
+  .head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+  select, input[type=search] { font:inherit; font-size:14px; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--text); }
+  .chart { position:relative; width:100%; min-height:200px; }
+  .chart svg { display:block; overflow:visible; }
+  .chart text { font-size:12.5px; fill:var(--text); font-family:Inter, system-ui, sans-serif; }
+  .chart .mt { fill:var(--muted); }
+  .chart .tick text { fill:var(--muted); font-size:11.5px; }
+  .chart .tick line { stroke:#eceff3; }
+  .chart .domain { stroke:var(--line); }
+  .tip { position:absolute; pointer-events:none; z-index:5; background:#fff; border:1px solid var(--line); box-shadow:0 6px 24px rgba(20,33,61,.12); border-radius:8px; padding:8px 12px; font-size:13px; color:var(--muted); max-width:260px; font-variant-numeric:tabular-nums; }
+  .tip .h { color:var(--ink); font-weight:600; margin-bottom:2px; }
+  .legend { display:flex; flex-wrap:wrap; gap:16px; font-size:13px; color:var(--muted); margin-bottom:10px; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
+  .tablewrap { overflow:auto; max-height:580px; border:1px solid var(--line); border-radius:10px; }
+  .mini { overflow-x:auto; }
+  .mini th, .mini td { padding:8px 8px; }
+  .mini td:nth-child(2) { white-space:normal; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; font-variant-numeric:tabular-nums; }
+  th { position:sticky; top:0; background:var(--soft); text-align:left; font-weight:600; color:var(--muted); padding:9px 12px; border-bottom:1px solid var(--line); white-space:nowrap; z-index:1; }
+  td { padding:8px 12px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  tbody tr:last-child td { border-bottom:none; }
+  .n { text-align:right; }
+  th button { all:unset; cursor:pointer; }
+  th button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  th[aria-sort="ascending"] button::after { content:" ↑"; }
+  th[aria-sort="descending"] button::after { content:" ↓"; }
+  .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px; }
+  .filters input { flex:1 1 200px; max-width:300px; }
+  .count { font-size:13.5px; color:var(--muted); margin-left:auto; }
+  details { font-size:14px; color:var(--muted); }
+  details summary { cursor:pointer; color:var(--ink); font-weight:500; }
+  details ul { margin:10px 0 0; padding-left:1.2em; }
+
+  footer { border-top:1px solid var(--line); padding:36px 0 44px; font-size:13.5px; color:var(--muted); }
+  footer .row { display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:16px; }
+  footer .disclaimer { max-width:900px; line-height:1.55; }
+  @media (max-width: 600px) { .grid2 { grid-template-columns:1fr; } .card { padding:18px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/">Matya <span>Tech</span></a>
+    <a class="back" href="/#research">← Research</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Market report · Tel Aviv small caps</p>
+    <h1>TASE small caps: who they are and how they trade</h1>
+    <p class="lede" id="lede">Loading…</p>
+    <p class="asof">Tel Aviv Stock Exchange market data as of 18 December 2026.</p>
+  </div>
+</div>
+
+<main>
+  <div class="wrap stack">
+    <section class="kpis" aria-label="Headline figures">
+      <div class="card"><div class="kpi-label">Companies covered</div><div class="kpi-val" id="k-n">—</div><div class="kpi-note" id="k-n-note"></div></div>
+      <div class="card"><div class="kpi-label">Total market cap</div><div class="kpi-val" id="k-cap">—</div><div class="kpi-note">Billions of shekels</div></div>
+      <div class="card"><div class="kpi-label">Median market cap</div><div class="kpi-val" id="k-med">—</div><div class="kpi-note">Millions of shekels</div></div>
+      <div class="card"><div class="kpi-label">Combined daily turnover</div><div class="kpi-val" id="k-to">—</div><div class="kpi-note">Millions of shekels a day</div></div>
+      <div class="card"><div class="kpi-label">Median turnover ÷ market cap</div><div class="kpi-val" id="k-tr">—</div><div class="kpi-note">Share of a company traded in a day</div></div>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <h2>How big they are</h2>
+        <p class="desc">Companies in each market-cap band, with the band's combined value.</p>
+        <div class="chart" id="c-bands"></div>
+      </section>
+      <section class="card">
+        <h2>Real economy, tech and financial</h2>
+        <p class="desc">Each bar splits 100% of the group by TASE super-sector.</p>
+        <div class="legend"><span><span class="sw" style="background:var(--c0)"></span>Real economy</span><span><span class="sw" style="background:var(--c1)"></span>Tech &amp; biomed</span><span><span class="sw" style="background:var(--c2)"></span>Financial</span></div>
+        <div class="chart" id="c-super"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="head">
+        <div><h2>Sectors</h2><p class="desc">TASE sector of each company, coloured by super-sector.</p></div>
+        <select id="sector-metric" aria-label="Measure">
+          <option value="count">Number of companies</option>
+          <option value="mcap_b">Market cap (₪B)</option>
+          <option value="turnover_m">Daily turnover (₪M)</option>
+        </select>
+      </div>
+      <div class="chart" id="c-sectors"></div>
+    </section>
+
+    <section class="card">
+      <h2>Size against liquidity</h2>
+      <p class="desc">Each dot is a company; both axes are logarithmic. Labelled dots trade the largest share of their value in a day.</p>
+      <div class="legend"><span><span class="sw" style="background:var(--c0)"></span>Real economy</span><span><span class="sw" style="background:var(--c1)"></span>Tech &amp; biomed</span><span><span class="sw" style="background:var(--c2)"></span>Financial</span></div>
+      <div class="chart" id="c-scatter" style="min-height:380px"></div>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <h2>Most traded for their size</h2>
+        <p class="desc">Top 10 by daily turnover as a share of market cap.</p>
+        <div class="mini"><table><thead><tr><th>Company</th><th>Sub-sector</th><th class="n">Cap ₪M</th><th class="n">Turnover/cap</th></tr></thead><tbody id="t-top"></tbody></table></div>
+      </section>
+      <section class="card">
+        <h2>Least traded for their size</h2>
+        <p class="desc">Bottom 10 by daily turnover as a share of market cap.</p>
+        <div class="mini"><table><thead><tr><th>Company</th><th>Sub-sector</th><th class="n">Cap ₪M</th><th class="n">Turnover/cap</th></tr></thead><tbody id="t-low"></tbody></table></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Busiest sub-sectors</h2>
+      <p class="desc">The 15 sub-sectors with the most companies.</p>
+      <div class="chart" id="c-sub"></div>
+    </section>
+
+    <section class="card" id="all">
+      <h2>All companies</h2>
+      <p class="desc">Search, filter, and click a column heading to sort.</p>
+      <div class="filters">
+        <input type="search" id="q" placeholder="Search name or symbol" aria-label="Search companies">
+        <select id="f-super" aria-label="Super-sector">
+          <option value="">All super-sectors</option>
+          <option>Real economy</option><option>Tech &amp; biomed</option><option>Financial</option>
+        </select>
+        <select id="f-sector" aria-label="Sector"><option value="">All sectors</option></select>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th class="n" data-sort="rank"><button>Rank</button></th>
+            <th data-sort="company"><button>Company</button></th>
+            <th data-sort="name_he"><button>שם</button></th>
+            <th data-sort="symbol"><button>Symbol</button></th>
+            <th data-sort="sector"><button>Sector</button></th>
+            <th data-sort="subsector"><button>Sub-sector</button></th>
+            <th class="n" data-sort="mcap_m" aria-sort="ascending"><button>Cap ₪M</button></th>
+            <th class="n" data-sort="price_ag"><button>Price (ag.)</button></th>
+            <th class="n" data-sort="turnover_k"><button>Turnover ₪K/day</button></th>
+            <th class="n" data-sort="turnover_pct"><button>Turnover/cap</button></th>
+            <th data-sort="type"><button>Type</button></th>
+          </tr></thead>
+          <tbody id="t-all"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details>
+      <summary>Definitions and notes</summary>
+      <ul>
+        <li>Market cap is in millions of shekels (₪M); daily turnover is in thousands of shekels (₪K).</li>
+        <li>Turnover/cap is daily turnover divided by market cap: the share of the company that changes hands on a typical day.</li>
+        <li>Rank counts up from the smallest company on the exchange (1 = smallest). The report covers 131 of the 400 smallest companies; each of them trades more than ₪100K a day.</li>
+        <li>Sector names are English translations of the TASE sector and sub-sector labels.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div><strong style="color:var(--ink)">Matya Tech</strong></div>
+      <div><a href="/help" style="color:inherit">Help</a> &middot; <a href="/privacy" style="color:inherit">Privacy</a> &middot; <a href="mailto:elchanan@matyatech.com" style="color:inherit">Contact</a></div>
+      <div>&copy; <span id="yr"></span> Matya Inc. All rights reserved.</div>
+    </div>
+    <p class="disclaimer">Matya Tech provides research, educational content and technology services. Nothing on this site or in our research is investment advice, an offer, or a recommendation to buy, sell or hold any security. Investing involves risk, including loss of principal. Our research describes our methodology and observations; investment decisions are solely the reader's responsibility. Market data in this report is as of the date shown and may contain errors.</p>
+  </div>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+const ROWS = [{"rank":18,"company":"POMVOM","name_he":"פוםוום","symbol":"PMVM","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Software & internet","mcap_m":8.3,"price_ag":22.3,"turnover_k":123.52},{"rank":64,"company":"MASSIVIT","name_he":"מאסיבית","symbol":"MSVT","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Robotics & 3D","mcap_m":28.9,"price_ag":41.9,"turnover_k":444.3},{"rank":65,"company":"ALARUM TECHNO","name_he":"אלארום טכנ'","symbol":"ALAR","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Software & internet","mcap_m":29.0,"price_ag":38.8,"turnover_k":147.38},{"rank":81,"company":"PLURI","name_he":"פלורי","symbol":"PLUR","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Biomed","subsector":"Biotech","mcap_m":42.5,"price_ag":337.2,"turnover_k":162.66},{"rank":85,"company":"URBAN BRAND","name_he":"מותג עירוני","symbol":"MUTG","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Construction","mcap_m":46.1,"price_ag":225.2,"turnover_k":201.42},{"rank":87,"company":"AXON VISION","name_he":"אקסון ויז'ן","symbol":"AXN","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Defense","mcap_m":48.5,"price_ag":262.4,"turnover_k":301.62},{"rank":97,"company":"EPITOMEE","name_he":"אפיטומי","symbol":"EPIT","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Biomed","subsector":"Medical devices","mcap_m":61.3,"price_ag":165.6,"turnover_k":113.21},{"rank":103,"company":"RSL","name_he":"אראסאל","symbol":"RSEL","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Defense","mcap_m":73.2,"price_ag":723.2,"turnover_k":176.45},{"rank":109,"company":"MATRICELF","name_he":"מטריסלף","symbol":"MTLF","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Biomed","subsector":"Biotech","mcap_m":77.2,"price_ag":222.6,"turnover_k":163.21},{"rank":110,"company":"MIA DYNAMICS","name_he":"מיה דיינמיקס","symbol":"MIA","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Electronics & optics","mcap_m":77.9,"price_ag":27.5,"turnover_k":583.83},{"rank":120,"company":"UNIVO","name_he":"יוניבו","symbol":"UNVO","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Biomed","subsector":"Biotech","mcap_m":94.2,"price_ag":5786.0,"turnover_k":141.66},{"rank":131,"company":"SPACE COM.","name_he":"חלל תקשורת","symbol":"SCC","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Telecom & media","mcap_m":107.5,"price_ag":152.0,"turnover_k":296.27},{"rank":132,"company":"IMCO","name_he":"אימקו","symbol":"IMCO","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Defense","mcap_m":111.2,"price_ag":2199.0,"turnover_k":1596.09},{"rank":140,"company":"TEFRON","name_he":"תפרון","symbol":"TFRLF","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Fashion & apparel","mcap_m":120.8,"price_ag":939.7,"turnover_k":496.74},{"rank":141,"company":"VELORYX","name_he":"ולוריקס","symbol":"VRYX","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Defense","mcap_m":122.0,"price_ag":123.3,"turnover_k":172.99},{"rank":143,"company":"AIRENGY TECH","name_he":"אייראנג'י טק","symbol":"ARNG","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Renewable energy","mcap_m":122.8,"price_ag":442.1,"turnover_k":142.22},{"rank":151,"company":"STG","name_he":"אסטיגי","symbol":"STG","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Trade","mcap_m":143.5,"price_ag":3017.0,"turnover_k":135.82},{"rank":161,"company":"APOLLO POWER","name_he":"אפולו פאוור","symbol":"APLP","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Cleantech","mcap_m":162.7,"price_ag":162.8,"turnover_k":776.47},{"rank":164,"company":"AV-GAD","name_he":"אב-גד","symbol":"AVGD","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Construction","mcap_m":167.9,"price_ag":813.1,"turnover_k":172.43},{"rank":171,"company":"NORSTAR HOLDING","name_he":"נורסטאר החזקות","symbol":"NSTR","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Income property abroad","mcap_m":179.2,"price_ag":167.4,"turnover_k":547.83},{"rank":174,"company":"ELRON","name_he":"אלרון","symbol":"ELRN","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Tech investments","mcap_m":186.6,"price_ag":349.2,"turnover_k":117.53},{"rank":175,"company":"BONUS BIOGROUP","name_he":"בונוס ביוגרופ","symbol":"BONS","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Biomed","subsector":"Biotech","mcap_m":186.9,"price_ag":16.0,"turnover_k":150.27},{"rank":176,"company":"THIRDEYE","name_he":"עין שלישית","symbol":"THES","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Defense","mcap_m":191.7,"price_ag":459.0,"turnover_k":2869.73},{"rank":178,"company":"LUZON CREDIT","name_he":"לוזון אשראי","symbol":"LUZC","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Software & internet","mcap_m":195.0,"price_ag":40.0,"turnover_k":105.16},{"rank":179,"company":"AERODROME GROUP","name_he":"אירודרום קבוצה","symbol":"ARDM","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Defense","mcap_m":202.1,"price_ag":121.2,"turnover_k":10746.75},{"rank":181,"company":"MAYTRONICS","name_he":"מיטרוניקס","symbol":"MTRN","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Robotics & 3D","mcap_m":212.1,"price_ag":193.3,"turnover_k":158.72},{"rank":185,"company":"GILAT TELECOM","name_he":"גילת טלקום","symbol":"GLTL","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Telecom & media","mcap_m":216.9,"price_ag":182.0,"turnover_k":250.24},{"rank":188,"company":"SOLROM HOLDINGS","name_he":"סולרום החזקות","symbol":"SLRM","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Defense","mcap_m":223.6,"price_ag":555.0,"turnover_k":723.45},{"rank":189,"company":"JEEN AI TECH","name_he":"ג'ין טכנולוגיות","symbol":"JEEN","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Software & internet","mcap_m":225.7,"price_ag":377.5,"turnover_k":566.39},{"rank":197,"company":"IBI UNDERWRIT","name_he":"איביאי חיתום","symbol":"IBIU","type":"Ordinary share","super_sector":"Financial","sector":"Financial services","subsector":"Financial services","mcap_m":236.1,"price_ag":729.8,"turnover_k":124.63},{"rank":199,"company":"SADE REAL ESTAT","name_he":"שדה נדל\"ן","symbol":"SADE","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Construction","mcap_m":242.2,"price_ag":771.6,"turnover_k":124.46},{"rank":200,"company":"CIELO-BLU","name_he":"צילו-בלו","symbol":"CILO","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Construction","mcap_m":242.8,"price_ag":243.4,"turnover_k":415.33},{"rank":215,"company":"TURBOGEN","name_he":"טורבוג'ן","symbol":"TURB","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Cleantech","mcap_m":294.1,"price_ag":1138.0,"turnover_k":451.77},{"rank":219,"company":"ALUMA","name_he":"אלומה","symbol":"ALUMA","type":"Ordinary share","super_sector":"Real economy","sector":"Investment & holdings","subsector":"Investment & holdings","mcap_m":305.3,"price_ag":60.7,"turnover_k":323.06},{"rank":221,"company":"KLIL","name_he":"קליל","symbol":"KLIL","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Metal & building products","mcap_m":313.5,"price_ag":14110.0,"turnover_k":101.84},{"rank":227,"company":"BARAN","name_he":"ברן","symbol":"BRAN","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Services","mcap_m":335.0,"price_ag":1228.0,"turnover_k":128.02},{"rank":230,"company":"ABOU RESIDENC","name_he":"אבו מגורים","symbol":"ABOU","type":"REIT","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Income property Israel","mcap_m":344.5,"price_ag":510.0,"turnover_k":458.15},{"rank":231,"company":"ASPEN GROUP","name_he":"אספן גרופ","symbol":"ASGR","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Income property abroad","mcap_m":347.9,"price_ag":541.0,"turnover_k":453.17},{"rank":232,"company":"ELECTREON WIRE","name_he":"אלקטריאון וירלס","symbol":"ELWS","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Cleantech","mcap_m":367.9,"price_ag":2420.0,"turnover_k":406.99},{"rank":237,"company":"IMAGESAT","name_he":"אימאג'סט אינט'","symbol":"ISI","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Defense","mcap_m":394.0,"price_ag":640.2,"turnover_k":1118.08},{"rank":240,"company":"PHINERGY","name_he":"פינרג'י","symbol":"PNRG","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Cleantech","mcap_m":407.9,"price_ag":296.0,"turnover_k":571.25},{"rank":241,"company":"DSIT","name_he":"די.אס.איי.טי","symbol":"DSIT","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Defense","mcap_m":417.6,"price_ag":1677.0,"turnover_k":583.22},{"rank":247,"company":"ISRAIR GROUP","name_he":"ישראייר גרופ","symbol":"ISRG","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Services","mcap_m":444.1,"price_ag":167.7,"turnover_k":159.11},{"rank":257,"company":"VICTORY","name_he":"ויקטורי","symbol":"VCTR","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Retail chains","mcap_m":499.2,"price_ag":3518.0,"turnover_k":119.28},{"rank":258,"company":"ILEX MEDICAL","name_he":"אילקס מדיקל","symbol":"ILX","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Trade","mcap_m":499.4,"price_ag":4464.0,"turnover_k":380.06},{"rank":260,"company":"ACCEL","name_he":"אקסל","symbol":"ACCL","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Information services","mcap_m":508.4,"price_ag":262.3,"turnover_k":946.86},{"rank":263,"company":"TIGBUR GROUP","name_he":"תיגבור קבוצה","symbol":"TIGBUR","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Services","mcap_m":530.1,"price_ag":4715.0,"turnover_k":212.52},{"rank":264,"company":"REIT AZORIM LIV","name_he":"ריט אזורים ליוי","symbol":"AZRT","type":"REIT","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Income property Israel","mcap_m":533.5,"price_ag":527.2,"turnover_k":590.58},{"rank":274,"company":"SHANIV","name_he":"שניב","symbol":"SHAN","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Wood, paper & print","mcap_m":574.2,"price_ag":911.3,"turnover_k":187.06},{"rank":276,"company":"NETO","name_he":"נטו אחזקות","symbol":"NTO","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Food","mcap_m":604.8,"price_ag":16260.0,"turnover_k":1001.14},{"rank":277,"company":"PETROCHEMICAL","name_he":"פטרוכימיים","symbol":"PTCH","type":"Ordinary share","super_sector":"Real economy","sector":"Energy, oil & gas","subsector":"Energy","mcap_m":609.1,"price_ag":422.6,"turnover_k":187.63},{"rank":279,"company":"RAV BARIACH(08)","name_he":"רב-בריח(08)","symbol":"BRIH","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Metal & building products","mcap_m":619.1,"price_ag":141.3,"turnover_k":206.6},{"rank":281,"company":"ALBAAD","name_he":"עלבד","symbol":"ALBA","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Wood, paper & print","mcap_m":634.9,"price_ag":3405.0,"turnover_k":379.92},{"rank":284,"company":"KAFRIT","name_he":"כפרית","symbol":"KAFR","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Chemicals, rubber & plastic","mcap_m":653.2,"price_ag":2700.0,"turnover_k":130.77},{"rank":286,"company":"JACOB FINANCE","name_he":"יעקב פיננסים","symbol":"JCFN","type":"Ordinary share","super_sector":"Financial","sector":"Financial services","subsector":"Non-bank credit","mcap_m":700.2,"price_ag":2848.0,"turnover_k":156.71},{"rank":289,"company":"ZANLAKOL","name_he":"זנלכל","symbol":"ZNKL","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Food","mcap_m":712.6,"price_ag":4965.0,"turnover_k":299.62},{"rank":295,"company":"AUDIOCODES","name_he":"אודיוקודס","symbol":"AUDC","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Communication equipment","mcap_m":735.7,"price_ag":3158.0,"turnover_k":224.77},{"rank":298,"company":"ATREYU CAPITAL","name_he":"אטראו שוקי הון","symbol":"ATRY","type":"Ordinary share","super_sector":"Financial","sector":"Financial services","subsector":"Financial services","mcap_m":755.9,"price_ag":5134.0,"turnover_k":141.76},{"rank":299,"company":"MER","name_he":"מר","symbol":"CMER","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Defense","mcap_m":771.2,"price_ag":5719.0,"turnover_k":759.02},{"rank":300,"company":"ELECTRA REAL E.","name_he":"אלקטרה נדל\"ן","symbol":"ELCRE","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Income property abroad","mcap_m":778.3,"price_ag":927.1,"turnover_k":992.59},{"rank":302,"company":"ZUR","name_he":"צור","symbol":"ZUR","type":"Ordinary share","super_sector":"Real economy","sector":"Investment & holdings","subsector":"Investment & holdings","mcap_m":798.6,"price_ag":1215.0,"turnover_k":144.0},{"rank":303,"company":"AUTO BANK SERV","name_he":"שירותי בנק אוטו","symbol":"SHVA","type":"Ordinary share","super_sector":"Financial","sector":"Financial services","subsector":"Financial services","mcap_m":803.7,"price_ag":2001.0,"turnover_k":2741.12},{"rank":308,"company":"ELLOMAY CAPITAL","name_he":"אלומיי קפיטל","symbol":"ELLO","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Renewable energy","mcap_m":848.5,"price_ag":6156.0,"turnover_k":115.17},{"rank":312,"company":"G CITY","name_he":"ג'י סיטי","symbol":"GCT","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Income property abroad","mcap_m":903.4,"price_ag":552.0,"turnover_k":6128.84},{"rank":315,"company":"PALRAM","name_he":"פלרם","symbol":"PLRM","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Chemicals, rubber & plastic","mcap_m":930.5,"price_ag":3617.0,"turnover_k":398.89},{"rank":316,"company":"TSG","name_he":"טיאסג'י","symbol":"TSG","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Defense","mcap_m":935.0,"price_ag":30390.0,"turnover_k":519.3},{"rank":317,"company":"MEGUREIT","name_he":"מגוריט","symbol":"MGRT","type":"REIT","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Income property Israel","mcap_m":935.1,"price_ag":522.6,"turnover_k":812.21},{"rank":322,"company":"SMART SHOOTER","name_he":"סמארט שוטר","symbol":"SMSH","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Defense","mcap_m":958.2,"price_ag":1840.0,"turnover_k":4808.64},{"rank":326,"company":"ROTSHTEIN","name_he":"רוטשטיין","symbol":"ROTS","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Construction","mcap_m":994.1,"price_ag":5684.0,"turnover_k":356.22},{"rank":327,"company":"SUGAT","name_he":"סוגת","symbol":"SUGT","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Food","mcap_m":998.0,"price_ag":1696.0,"turnover_k":209.65},{"rank":329,"company":"GAON GROUP","name_he":"גאון קבוצה","symbol":"GAGR","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Metal & building products","mcap_m":1018.7,"price_ag":2237.0,"turnover_k":115.34},{"rank":330,"company":"KERUR","name_he":"קרור","symbol":"KRUR","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Food","mcap_m":1036.4,"price_ag":8240.0,"turnover_k":326.88},{"rank":332,"company":"COHEN DEVL.","name_he":"כהן פיתוח","symbol":"CDEV","type":"Ordinary share","super_sector":"Real economy","sector":"Energy, oil & gas","subsector":"Oil & gas exploration","mcap_m":1066.1,"price_ag":14960.0,"turnover_k":124.06},{"rank":333,"company":"TERA LIGHT","name_he":"טראלייט","symbol":"TRLT","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Renewable energy","mcap_m":1078.7,"price_ag":1366.0,"turnover_k":295.63},{"rank":335,"company":"WILLI-FOOD INTE","name_he":"ויליפוד אינטרנש","symbol":"WILC","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Trade","mcap_m":1094.0,"price_ag":7867.0,"turnover_k":259.08},{"rank":337,"company":"DISCOUNT INV.","name_he":"דיסקונט השקעות","symbol":"DISI","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Income property Israel","mcap_m":1129.3,"price_ag":797.1,"turnover_k":372.26},{"rank":339,"company":"P.C.B.","name_he":"פיסיבי טכנ","symbol":"PCBT","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Electronics & optics","mcap_m":1157.9,"price_ag":1590.0,"turnover_k":1339.62},{"rank":340,"company":"DELEK ASSET","name_he":"דלק ייזום","symbol":"DLAS","type":"Ordinary share","super_sector":"Real economy","sector":"Energy, oil & gas","subsector":"Oil & gas exploration","mcap_m":1162.2,"price_ag":6355.0,"turnover_k":26235.35},{"rank":341,"company":"ARAD","name_he":"ארד","symbol":"ARD","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Electronics & optics","mcap_m":1196.2,"price_ag":4837.0,"turnover_k":503.13},{"rank":342,"company":"TIV TAAM","name_he":"טיב טעם","symbol":"TTAM","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Retail chains","mcap_m":1219.4,"price_ag":1143.0,"turnover_k":962.54},{"rank":344,"company":"JERUSALEM BANK","name_he":"ירושלים","symbol":"JBNK","type":"Ordinary share","super_sector":"Financial","sector":"Banks","subsector":"Banks","mcap_m":1231.9,"price_ag":1747.0,"turnover_k":149.04},{"rank":345,"company":"ELMOR ELECTRIC","name_he":"אלמור חשמל","symbol":"ELMR","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Electrical","mcap_m":1243.6,"price_ag":3393.0,"turnover_k":1154.21},{"rank":346,"company":"ELECTRA CONSUME","name_he":"אלקטרה צריכה","symbol":"ECP","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Retail chains","mcap_m":1250.0,"price_ag":5460.0,"turnover_k":1243.58},{"rank":348,"company":"HAGAG REAL EST","name_he":"חג'ג' נדל\"ן","symbol":"HGG","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Construction","mcap_m":1258.6,"price_ag":2040.0,"turnover_k":620.53},{"rank":349,"company":"RAPAC GROUP","name_he":"רפק קבוצה","symbol":"RPAC","type":"Ordinary share","super_sector":"Real economy","sector":"Investment & holdings","subsector":"Investment & holdings","mcap_m":1258.8,"price_ag":8174.0,"turnover_k":410.61},{"rank":350,"company":"CARASS0 REAL ES","name_he":"קרסו נדל\"ן","symbol":"CRSR","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Construction","mcap_m":1264.4,"price_ag":2183.0,"turnover_k":470.72},{"rank":351,"company":"GILAT","name_he":"גילת","symbol":"GILT","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Communication equipment","mcap_m":1295.3,"price_ag":1680.0,"turnover_k":5995.54},{"rank":352,"company":"LIBRA","name_he":"ליברה","symbol":"LBRA","type":"Ordinary share","super_sector":"Financial","sector":"Insurance","subsector":"Insurance","mcap_m":1322.0,"price_ag":2920.0,"turnover_k":1054.05},{"rank":354,"company":"ALTSHULER FINA","name_he":"אלטשולר שחם פנ","symbol":"ALTF","type":"Ordinary share","super_sector":"Financial","sector":"Financial services","subsector":"Financial services","mcap_m":1326.1,"price_ag":667.3,"turnover_k":582.96},{"rank":353,"company":"MENIF-FINANCIAL","name_he":"מניף-פיננסים","symbol":"MNIF","type":"Ordinary share","super_sector":"Financial","sector":"Financial services","subsector":"Non-bank credit","mcap_m":1326.1,"price_ag":2172.0,"turnover_k":120.21},{"rank":355,"company":"ARYT","name_he":"ארית תעשיות","symbol":"ARYT","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Defense","mcap_m":1328.9,"price_ag":1304.0,"turnover_k":5731.19},{"rank":357,"company":"ASHDOD REFINERY","name_he":"בית זיקוק אשדוד","symbol":"ARF","type":"Ordinary share","super_sector":"Real economy","sector":"Energy, oil & gas","subsector":"Energy","mcap_m":1385.6,"price_ag":11090.0,"turnover_k":847.96},{"rank":358,"company":"ANALYST","name_he":"אנליסט","symbol":"ANLT","type":"Ordinary share","super_sector":"Financial","sector":"Financial services","subsector":"Financial services","mcap_m":1396.9,"price_ag":11100.0,"turnover_k":4069.81},{"rank":359,"company":"ACKERSTEIN GRO","name_he":"אקרשטיין קבוצה","symbol":"ACKR","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Metal & building products","mcap_m":1409.0,"price_ag":488.4,"turnover_k":505.42},{"rank":360,"company":"BRAINSWAY","name_he":"בריינסוויי","symbol":"BWAY","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Biomed","subsector":"Medical devices","mcap_m":1419.1,"price_ag":3523.0,"turnover_k":431.92},{"rank":361,"company":"DIPLOMAT HOLDI.","name_he":"דיפלומט","symbol":"DIPL","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Trade","mcap_m":1424.5,"price_ag":4766.0,"turnover_k":158.43},{"rank":362,"company":"SOFWAVE MEDICAL","name_he":"סופוויב מדיקל","symbol":"SOFW","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Biomed","subsector":"Medical devices","mcap_m":1429.3,"price_ag":3858.0,"turnover_k":329.51},{"rank":363,"company":"ASHOT","name_he":"עשות","symbol":"ASHO","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Metal & building products","mcap_m":1443.9,"price_ag":5697.0,"turnover_k":1051.14},{"rank":364,"company":"ISSTA","name_he":"איסתא","symbol":"ISTA","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Hotels & tourism","mcap_m":1450.2,"price_ag":8726.0,"turnover_k":332.55},{"rank":365,"company":"PERION NETWORK","name_he":"פריון נטוורק","symbol":"PERI","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Software & internet","mcap_m":1472.0,"price_ag":3777.0,"turnover_k":9739.09},{"rank":366,"company":"PLASSON INDUS","name_he":"פלסאון תעשיות","symbol":"PLSN","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Chemicals, rubber & plastic","mcap_m":1472.3,"price_ag":15420.0,"turnover_k":199.12},{"rank":368,"company":"ALLOT","name_he":"אלוט","symbol":"ALLT","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Software & internet","mcap_m":1483.9,"price_ag":3005.0,"turnover_k":114.1},{"rank":369,"company":"FMS","name_he":"פמס","symbol":"FBRT","type":"Ordinary share","super_sector":"Real economy","sector":"Industry","subsector":"Fashion & apparel","mcap_m":1526.4,"price_ag":16600.0,"turnover_k":1454.18},{"rank":371,"company":"PRIME ENERGY","name_he":"פריים אנרג'י","symbol":"PRIM","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Renewable energy","mcap_m":1530.9,"price_ag":3727.0,"turnover_k":1243.21},{"rank":372,"company":"LAND DEV","name_he":"הכשרת הישוב","symbol":"ILDC","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Income property Israel","mcap_m":1537.4,"price_ag":3799.0,"turnover_k":1218.73},{"rank":373,"company":"NAWI","name_he":"נאוי","symbol":"NAWI","type":"Ordinary share","super_sector":"Financial","sector":"Financial services","subsector":"Non-bank credit","mcap_m":1560.1,"price_ag":4831.0,"turnover_k":332.19},{"rank":374,"company":"LEVINSTEIN ENG","name_he":"לוינשטין הנדסה","symbol":"LEVI","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Construction","mcap_m":1593.2,"price_ag":34800.0,"turnover_k":123.45},{"rank":375,"company":"DIRECT FINANCE","name_he":"מימון ישיר קב","symbol":"DIFI","type":"Ordinary share","super_sector":"Financial","sector":"Financial services","subsector":"Non-bank credit","mcap_m":1620.4,"price_ag":54250.0,"turnover_k":330.07},{"rank":376,"company":"DUNIEC","name_he":"דוניץ","symbol":"DUNI","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Construction","mcap_m":1648.0,"price_ag":18370.0,"turnover_k":326.86},{"rank":377,"company":"DELEK AUTOMOTIV","name_he":"דלק רכב","symbol":"DLEA","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Trade","mcap_m":1664.1,"price_ag":1716.0,"turnover_k":6024.77},{"rank":378,"company":"KAMADA","name_he":"קמהדע","symbol":"KMDA","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Biomed","subsector":"Biotech","mcap_m":1667.9,"price_ag":2889.0,"turnover_k":604.21},{"rank":379,"company":"QUALITAU","name_he":"קווליטאו","symbol":"QLTU","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Semiconductors","mcap_m":1673.2,"price_ag":35060.0,"turnover_k":8662.0},{"rank":380,"company":"RAFA","name_he":"מעבדות רפא","symbol":"RAFA","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Biomed","subsector":"Pharma","mcap_m":1686.2,"price_ag":1721.0,"turnover_k":513.1},{"rank":381,"company":"TOP GUM","name_he":"טופ גאם","symbol":"TPGM","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Foodtech","mcap_m":1697.1,"price_ag":1140.0,"turnover_k":2870.23},{"rank":382,"company":"MENIVIM REIT","name_he":"מניבים ריט","symbol":"MNRT","type":"REIT","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Income property Israel","mcap_m":1818.0,"price_ag":213.9,"turnover_k":40737.13},{"rank":383,"company":"LUZON RONSON","name_he":"לוזון רונסון","symbol":"LURO","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Construction","mcap_m":1849.8,"price_ag":2939.0,"turnover_k":149.61},{"rank":384,"company":"TADIRAN GROUP","name_he":"תדיראן גרופ","symbol":"TDRN","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Trade","mcap_m":1885.5,"price_ag":21960.0,"turnover_k":270.67},{"rank":385,"company":"ZEPHYRUS","name_he":"זפירוס","symbol":"ZPRS","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Renewable energy","mcap_m":1892.4,"price_ag":2695.0,"turnover_k":350.66},{"rank":386,"company":"HIPER","name_he":"הייפר","symbol":"HIPR","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Information services","mcap_m":1908.0,"price_ag":3688.0,"turnover_k":1571.74},{"rank":387,"company":"WESURE GLOBALT","name_he":"ווישור גלובלטק","symbol":"WESR","type":"Ordinary share","super_sector":"Financial","sector":"Insurance","subsector":"Insurance","mcap_m":1984.0,"price_ag":1318.0,"turnover_k":1217.02},{"rank":389,"company":"AMAL HOLDINGS","name_he":"עמל הולדינגס","symbol":"AMAL","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Services","mcap_m":2102.8,"price_ag":1500.0,"turnover_k":1132.18},{"rank":390,"company":"OMER CONS","name_he":"עומר הנדסה","symbol":"OMCN","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Construction","mcap_m":2145.6,"price_ag":1882.0,"turnover_k":376.8},{"rank":391,"company":"PROPERT.& BUIL.","name_he":"נכסים ובנין","symbol":"PTBL","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Income property Israel","mcap_m":2151.4,"price_ag":29120.0,"turnover_k":639.8},{"rank":392,"company":"SOLAER","name_he":"סולאיר","symbol":"SOLR","type":"Ordinary share","super_sector":"Tech & biomed","sector":"Technology","subsector":"Renewable energy","mcap_m":2195.4,"price_ag":9300.0,"turnover_k":2588.54},{"rank":393,"company":"SELLA CAPITAL","name_he":"סלע קפיטל נדל\"ן","symbol":"SLARL","type":"REIT","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Income property Israel","mcap_m":2211.6,"price_ag":890.0,"turnover_k":10992.71},{"rank":395,"company":"LUZON GROUP","name_he":"לוזון קבוצה","symbol":"LUZN","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Construction","mcap_m":2243.2,"price_ag":506.8,"turnover_k":209.08},{"rank":396,"company":"MEDI TOWER","name_he":"מגדלי ים תיכון","symbol":"MDTR","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Income property Israel","mcap_m":2267.2,"price_ag":1491.0,"turnover_k":274.58},{"rank":397,"company":"BALADI","name_he":"בלדי","symbol":"BLDI","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Trade","mcap_m":2297.3,"price_ag":5874.0,"turnover_k":369.07},{"rank":398,"company":"NETO MALINDA","name_he":"נטו מלינדה","symbol":"NTML","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Trade","mcap_m":2336.0,"price_ag":11190.0,"turnover_k":2045.18},{"rank":399,"company":"CARASSO MOTORS","name_he":"קרסו מוטורס","symbol":"CRSM","type":"Ordinary share","super_sector":"Real economy","sector":"Trade & services","subsector":"Trade","mcap_m":2342.6,"price_ag":2470.0,"turnover_k":827.82},{"rank":400,"company":"ORON GROUP","name_he":"אורון קבוצה","symbol":"ORON","type":"Ordinary share","super_sector":"Real economy","sector":"Real estate & construction","subsector":"Construction","mcap_m":2369.6,"price_ag":3308.0,"turnover_k":428.76}];
+const SUPER = ['Real economy', 'Tech & biomed', 'Financial'];
+const color = (s) => `var(--c${Math.max(0, SUPER.indexOf(s))})`;
+ROWS.forEach((r) => { r.turnover_pct = r.turnover_k / (10 * r.mcap_m); });
+const fmtInt = d3.format(','), fmt1 = d3.format(',.1f'), fmt0 = d3.format(',.0f');
+const pct3 = (v) => v.toFixed(3) + '%';
+
+// Aggregates
+const cap = ROWS.map((r) => r.mcap_m);
+const K = {
+  n: ROWS.length, rmin: d3.min(ROWS, (r) => r.rank), rmax: d3.max(ROWS, (r) => r.rank),
+  cap_b: d3.sum(cap) / 1000, med: d3.median(cap), to_m: d3.sum(ROWS, (r) => r.turnover_k) / 1000,
+  tr: d3.median(ROWS, (r) => r.turnover_pct)
+};
+const bySector = d3.groups(ROWS, (r) => r.sector).map(([sector, rs]) => ({
+  sector, super_sector: rs[0].super_sector, count: rs.length,
+  mcap_b: d3.sum(rs, (r) => r.mcap_m) / 1000, turnover_m: d3.sum(rs, (r) => r.turnover_k) / 1000
+}));
+const bySub = d3.groups(ROWS, (r) => r.subsector).map(([subsector, rs]) => ({
+  subsector, sector: rs[0].sector, super_sector: rs[0].super_sector, count: rs.length, mcap_b: d3.sum(rs, (r) => r.mcap_m) / 1000
+})).sort((a, b) => b.count - a.count || b.mcap_b - a.mcap_b);
+const topN = bySector.slice().sort((a, b) => b.count - a.count || b.mcap_b - a.mcap_b)[0];
+const topV = bySector.slice().sort((a, b) => b.mcap_b - a.mcap_b)[0];
+
+// Text
+const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+setText('k-n', fmtInt(K.n)); setText('k-n-note', `Ranks ${K.rmin}–${K.rmax} of the 400 smallest`);
+setText('k-cap', '₪' + K.cap_b.toFixed(1) + 'B'); setText('k-med', '₪' + fmtInt(Math.round(K.med)) + 'M');
+setText('k-to', '₪' + K.to_m.toFixed(1) + 'M'); setText('k-tr', pct3(K.tr));
+(() => {
+  const lede = document.getElementById('lede');
+  const b = (t) => { const e = document.createElement('b'); e.textContent = t; return e; };
+  lede.replaceChildren('The ', b(fmtInt(K.n)), ' companies in this report, drawn from the 400 smallest on the Tel Aviv Stock Exchange, are worth ', b('₪' + K.cap_b.toFixed(1) + 'B'),
+    ' together. ', b(topN.sector), ` has the most names (${topN.count}), while `, b(topV.sector), ' holds the most value (',
+    b((100 * topV.mcap_b / K.cap_b).toFixed(1) + '%'), ' of the total). Liquidity is thin: the typical company trades just ', b(pct3(K.tr)), ' of its value a day.');
+})();
+
+// Helpers
+function tipFor(el) {
+  const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t);
+  return {
+    show(lines, x, y) {
+      t.replaceChildren(...lines.map((s, i) => { const d = document.createElement('div'); d.textContent = s; if (!i) d.className = 'h'; return d; }));
+      t.hidden = false;
+      const w = t.offsetWidth, h = t.offsetHeight;
+      t.style.left = Math.max(0, Math.min(x + 12, el.clientWidth - w)) + 'px';
+      t.style.top = (y + 12 + h > el.clientHeight ? Math.max(0, y - h - 8) : y + 12) + 'px';
+    },
+    hide() { t.hidden = true; }
+  };
+}
+function measure(svg, strings) {
+  const g = svg.append('g'); let w = 0;
+  strings.forEach((s) => { w = Math.max(w, g.append('text').text(s).node().getComputedTextLength()); });
+  g.remove(); return w;
+}
+function hbar(el, rows, o) {
+  el.replaceChildren();
+  const W = Math.max(el.clientWidth, 260), bh = 20, gap = 10, H = rows.length * (bh + gap);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+  const lw = Math.min(measure(svg, rows.map(o.label)), W * 0.42), vw = measure(svg, rows.map(o.valueText)), x0 = lw + 10;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, o.value) || 1]).range([0, Math.max(20, W - x0 - vw - 10)]);
+  const tip = tipFor(el);
+  const g = svg.selectAll('g.r').data(rows).join('g').attr('class', 'r').attr('transform', (r, i) => `translate(0,${i * (bh + gap)})`);
+  g.append('text').attr('x', lw).attr('y', bh / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(o.label);
+  g.append('rect').attr('x', x0).attr('height', bh).attr('rx', 3).attr('width', (r) => Math.max(1, x(o.value(r)))).style('fill', o.color);
+  g.append('text').attr('class', 'mt').attr('x', (r) => x0 + Math.max(1, x(o.value(r))) + 6).attr('y', bh / 2).attr('dy', '0.35em').text(o.valueText);
+  g.append('rect').attr('y', -gap / 2).attr('width', W).attr('height', bh + gap).style('fill', 'transparent')
+    .on('pointermove', (ev, r) => { const [px, py] = d3.pointer(ev, el); tip.show(o.tip(r), px, py); })
+    .on('pointerleave', () => tip.hide());
+}
+
+// Charts
+function drawBands() {
+  const bands = [['Under ₪100M', 0, 100], ['₪100–250M', 100, 250], ['₪250–500M', 250, 500], ['₪500M–1B', 500, 1000], ['₪1–1.5B', 1000, 1500], ['₪1.5–2B', 1500, 2000], ['₪2B and up', 2000, Infinity]]
+    .map(([band, lo, hi]) => { const rs = ROWS.filter((r) => r.mcap_m >= lo && r.mcap_m < hi); return { band, count: rs.length, mcap_b: d3.sum(rs, (r) => r.mcap_m) / 1000 }; });
+  hbar(document.getElementById('c-bands'), bands, {
+    label: (r) => r.band, value: (r) => r.count, valueText: (r) => `${r.count} · ₪${r.mcap_b.toFixed(1)}B`, color: () => 'var(--c0)',
+    tip: (r) => [r.band, `${r.count} companies`, `Combined value ₪${r.mcap_b.toFixed(2)}B`], aria: 'Companies per market-cap band'
+  });
+}
+function drawSuper() {
+  const el = document.getElementById('c-super'); el.replaceChildren();
+  const tot = { count: ROWS.length, mcap: d3.sum(ROWS, (r) => r.mcap_m), to: d3.sum(ROWS, (r) => r.turnover_k) };
+  const rows = SUPER.map((s) => { const rs = ROWS.filter((r) => r.super_sector === s); return { s, count: rs.length, mcap: d3.sum(rs, (r) => r.mcap_m), to: d3.sum(rs, (r) => r.turnover_k) }; });
+  const metrics = [
+    { label: 'Companies', key: 'count', val: (r) => `${r.count} companies` },
+    { label: 'Market cap', key: 'mcap', val: (r) => `₪${(r.mcap / 1000).toFixed(1)}B` },
+    { label: 'Daily turnover', key: 'to', val: (r) => `₪${(r.to / 1000).toFixed(1)}M a day` }
+  ];
+  const W = Math.max(el.clientWidth, 260), bh = 34, gap = 30;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', metrics.length * (bh + gap)).attr('role', 'img').attr('aria-label', 'Each super-sector’s share of companies, market cap and daily turnover');
+  const x = d3.scaleLinear().domain([0, 100]).range([0, W]); const tip = tipFor(el);
+  metrics.forEach((m, i) => {
+    const y = i * (bh + gap); svg.append('text').attr('y', y + 12).text(m.label);
+    let acc = 0;
+    rows.forEach((r) => {
+      const p = 100 * r[m.key] / tot[m.key], g = svg.append('g');
+      g.append('rect').attr('x', x(acc)).attr('y', y + 18).attr('width', Math.max(0, x(p) - 2)).attr('height', bh - 14).attr('rx', 3).style('fill', color(r.s));
+      if (x(p) > 44) g.append('text').attr('x', x(acc) + 6).attr('y', y + 18 + (bh - 14) / 2).attr('dy', '0.35em').style('fill', '#fff').style('font-weight', 600).text(p.toFixed(0) + '%');
+      g.on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, el); tip.show([r.s, `${m.label}: ${p.toFixed(1)}%`, m.val(r)], px, py); }).on('pointerleave', () => tip.hide());
+      acc += p;
+    });
+  });
+}
+function drawSectors() {
+  const m = document.getElementById('sector-metric').value;
+  const fmt = { count: (v) => String(v), mcap_b: (v) => '₪' + v.toFixed(2) + 'B', turnover_m: (v) => '₪' + v.toFixed(1) + 'M' }[m];
+  hbar(document.getElementById('c-sectors'), bySector.slice().sort((a, b) => b[m] - a[m]), {
+    label: (r) => r.sector, value: (r) => r[m], valueText: (r) => fmt(r[m]), color: (r) => color(r.super_sector),
+    tip: (r) => [r.sector, r.super_sector, `${r.count} companies`, `Market cap ₪${r.mcap_b.toFixed(2)}B`, `Turnover ₪${r.turnover_m.toFixed(1)}M a day`], aria: 'Sectors'
+  });
+}
+function drawSub() {
+  hbar(document.getElementById('c-sub'), bySub.slice(0, 15), {
+    label: (r) => r.subsector, value: (r) => r.count, valueText: (r) => `${r.count} · ₪${r.mcap_b.toFixed(1)}B`, color: (r) => color(r.super_sector),
+    tip: (r) => [r.subsector, r.sector, `${r.count} companies`, `Market cap ₪${r.mcap_b.toFixed(2)}B`], aria: 'Sub-sectors with the most companies'
+  });
+}
+function drawScatter() {
+  const el = document.getElementById('c-scatter'); el.replaceChildren();
+  const W = Math.max(el.clientWidth, 260), H = 380;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Market cap against daily turnover for each company');
+  const k = (v) => v >= 1000 ? '₪' + v / 1000 + 'M' : '₪' + v + 'K';
+  const yT = [100, 300, 1000, 3000, 10000, 30000];
+  const m = { l: measure(svg, yT.map(k)) + 10, r: 12, t: 10, b: 40 };
+  const x = d3.scaleLog().domain([5, 3000]).range([m.l, W - m.r]), y = d3.scaleLog().domain([80, 50000]).range([H - m.b, m.t]);
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(W < 480 ? [10, 100, 1000] : [10, 30, 100, 300, 1000, 3000]).tickFormat((v) => '₪' + (v >= 1000 ? v / 1000 + 'B' : v + 'M')).tickSizeOuter(0));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(yT).tickFormat(k).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
+  svg.append('text').attr('class', 'mt').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('Market cap →');
+  svg.append('text').attr('class', 'mt').attr('x', m.l + 4).attr('y', m.t + 12).text('↑ Daily turnover');
+  svg.append('g').selectAll('circle').data(ROWS).join('circle').attr('cx', (r) => x(r.mcap_m)).attr('cy', (r) => y(r.turnover_k)).attr('r', 4.5)
+    .style('fill', (r) => color(r.super_sector)).style('fill-opacity', 0.8).style('stroke', '#fff').style('stroke-width', 1);
+  const top = ROWS.slice().sort((a, b) => b.turnover_pct - a.turnover_pct).slice(0, W < 480 ? 3 : 5);
+  svg.append('g').selectAll('text').data(top).join('text').attr('x', (r) => x(r.mcap_m) + (x(r.mcap_m) > W - 120 ? -7 : 7)).attr('y', (r) => y(r.turnover_k) - 6)
+    .attr('text-anchor', (r) => x(r.mcap_m) > W - 120 ? 'end' : 'start').text((r) => r.company);
+  const tip = tipFor(el);
+  const ring = svg.append('circle').attr('r', 8).style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-width', 1.5).attr('visibility', 'hidden');
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px, py] = d3.pointer(ev, svg.node());
+      const r = d3.least(ROWS, (r) => (x(r.mcap_m) - px) ** 2 + (y(r.turnover_k) - py) ** 2);
+      ring.attr('cx', x(r.mcap_m)).attr('cy', y(r.turnover_k)).attr('visibility', 'visible');
+      tip.show([`${r.company} (${r.symbol})`, `${r.sector} · ${r.subsector}`, `Market cap ₪${fmt1(r.mcap_m)}M`, `Turnover ₪${fmt0(r.turnover_k)}K a day`, `Turnover/cap ${pct3(r.turnover_pct)}`], x(r.mcap_m), y(r.turnover_k));
+    })
+    .on('pointerleave', () => { tip.hide(); ring.attr('visibility', 'hidden'); });
+}
+
+// Tables
+function tr(r, cols) {
+  const row = document.createElement('tr');
+  cols.forEach(([f, fmt, cls, dir]) => { const td = document.createElement('td'); td.textContent = fmt ? fmt(r[f]) : r[f]; if (cls) td.className = cls; if (dir) td.dir = dir; row.appendChild(td); });
+  return row;
+}
+const mini = [['company'], ['subsector'], ['mcap_m', fmt1, 'n'], ['turnover_pct', pct3, 'n']];
+document.getElementById('t-top').replaceChildren(...ROWS.slice().sort((a, b) => b.turnover_pct - a.turnover_pct).slice(0, 10).map((r) => tr(r, mini)));
+document.getElementById('t-low').replaceChildren(...ROWS.slice().sort((a, b) => a.turnover_pct - b.turnover_pct).slice(0, 10).map((r) => tr(r, mini)));
+
+const S = { q: '', sup: '', sector: '', sort: 'mcap_m', dir: 1 };
+const full = [['rank', null, 'n'], ['company'], ['name_he', null, null, 'rtl'], ['symbol'], ['sector'], ['subsector'], ['mcap_m', fmt1, 'n'], ['price_ag', fmt1, 'n'], ['turnover_k', fmt0, 'n'], ['turnover_pct', pct3, 'n'], ['type']];
+function drawTable() {
+  const q = S.q.trim().toLowerCase();
+  const rows = ROWS.filter((r) => (!S.sup || r.super_sector === S.sup) && (!S.sector || r.sector === S.sector) &&
+    (!q || r.company.toLowerCase().includes(q) || r.symbol.toLowerCase().includes(q) || r.name_he.includes(q)))
+    .sort((a, b) => { const va = a[S.sort], vb = b[S.sort]; return (typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb))) * S.dir; });
+  document.getElementById('t-all').replaceChildren(...rows.map((r) => tr(r, full)));
+  setText('count', `Showing ${rows.length} of ${ROWS.length}`);
+}
+const secSel = document.getElementById('f-sector');
+bySector.map((r) => r.sector).sort().forEach((s) => secSel.appendChild(new Option(s, s)));
+document.getElementById('q').addEventListener('input', (e) => { S.q = e.target.value; drawTable(); });
+document.getElementById('f-super').addEventListener('change', (e) => { S.sup = e.target.value; drawTable(); });
+secSel.addEventListener('change', (e) => { S.sector = e.target.value; drawTable(); });
+document.querySelectorAll('#all th[data-sort]').forEach((th) => th.querySelector('button').addEventListener('click', () => {
+  const key = th.dataset.sort;
+  if (S.sort === key) S.dir = -S.dir; else { S.sort = key; S.dir = ['company', 'name_he', 'symbol', 'sector', 'subsector', 'type', 'rank'].includes(key) ? 1 : -1; }
+  document.querySelectorAll('#all th[data-sort]').forEach((h) => h.removeAttribute('aria-sort'));
+  th.setAttribute('aria-sort', S.dir === 1 ? 'ascending' : 'descending');
+  drawTable();
+}));
+document.getElementById('sector-metric').addEventListener('change', drawSectors);
+
+function drawCharts() { drawBands(); drawSuper(); drawSectors(); drawSub(); drawScatter(); }
+drawCharts(); drawTable();
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawCharts, 150); });
+</script>
+</body>
+</html>
