@@ -100,7 +100,7 @@
     <p class="eyebrow">Market report · Tel Aviv small caps</p>
     <h1>TASE small caps: who they are and how they trade</h1>
     <p class="lede" id="lede">Loading…</p>
-    <p class="asof">Tel Aviv Stock Exchange market data as of 18 December 2026.</p>
+    <p class="asof">Tel Aviv Stock Exchange market data as of 18 December 2026. Companies with daily turnover under ₪100K are excluded.</p>
   </div>
 </div>
 
@@ -203,7 +203,7 @@
       <ul>
         <li>Market cap is in millions of shekels (₪M); daily turnover is in thousands of shekels (₪K).</li>
         <li>Turnover/cap is daily turnover divided by market cap: the share of the company that changes hands on a typical day.</li>
-        <li>Rank counts up from the smallest company on the exchange (1 = smallest). The report covers 131 of the 400 smallest companies; each of them trades more than ₪100K a day.</li>
+        <li>Rank counts up from the smallest company on the exchange (1 = smallest). The report starts from the 400 smallest companies and excludes every company with daily turnover under ₪100K, leaving 131.</li>
         <li>Sector names are English translations of the TASE sector and sub-sector labels.</li>
       </ul>
     </details>
@@ -249,13 +249,13 @@ const topV = bySector.slice().sort((a, b) => b.mcap_b - a.mcap_b)[0];
 
 // Text
 const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
-setText('k-n', fmtInt(K.n)); setText('k-n-note', `Ranks ${K.rmin}–${K.rmax} of the 400 smallest`);
+setText('k-n', fmtInt(K.n)); setText('k-n-note', `Of the 400 smallest, excluding those trading under ₪100K a day`);
 setText('k-cap', '₪' + K.cap_b.toFixed(1) + 'B'); setText('k-med', '₪' + fmtInt(Math.round(K.med)) + 'M');
 setText('k-to', '₪' + K.to_m.toFixed(1) + 'M'); setText('k-tr', pct3(K.tr));
 (() => {
   const lede = document.getElementById('lede');
   const b = (t) => { const e = document.createElement('b'); e.textContent = t; return e; };
-  lede.replaceChildren('The ', b(fmtInt(K.n)), ' companies in this report, drawn from the 400 smallest on the Tel Aviv Stock Exchange, are worth ', b('₪' + K.cap_b.toFixed(1) + 'B'),
+  lede.replaceChildren('From the 400 smallest companies on the Tel Aviv Stock Exchange, we excluded those trading less than ₪100K a day. The remaining ', b(fmtInt(K.n)), ' are worth ', b('₪' + K.cap_b.toFixed(1) + 'B'),
     ' together. ', b(topN.sector), ` has the most names (${topN.count}), while `, b(topV.sector), ' holds the most value (',
     b((100 * topV.mcap_b / K.cap_b).toFixed(1) + '%'), ' of the total). Liquidity is thin: the typical company trades just ', b(pct3(K.tr)), ' of its value a day.');
 })();
