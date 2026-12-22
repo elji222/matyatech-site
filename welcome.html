@@ -41,6 +41,7 @@
   #steps { counter-reset:step; margin-top:26px; }
   #steps .card[data-step] h2::before { counter-increment:step; content:counter(step) ". "; color:var(--accent); }
   #steps .card p { margin:0 0 10px; } #steps .card p:last-child { margin-bottom:0; }
+  #vid { display:block; width:100%; height:auto; aspect-ratio:4/3; border:1px solid var(--line); border-radius:12px; background:#fbfaf7; }
   a.btn { display:inline-block; text-decoration:none; }
   [hidden] { display:none !important; }
   @media (max-width:640px) { .apps { grid-template-columns:repeat(2,1fr); } h1 { font-size:30px; } }
@@ -66,6 +67,10 @@
 
     <div id="steps" hidden>
       <div class="warn" id="limits" style="margin:0 0 18px" hidden></div>
+      <div id="vidbox" hidden>
+        <video id="vid" controls muted playsinline preload="none" width="1440" height="1080"></video>
+        <p class="muted" style="margin:8px 0 22px">A silent video with captions, under a minute. The same steps are written below.</p>
+      </div>
       <div class="card" id="pwcard" data-step hidden>
         <h2>Set your password</h2>
         <p>You will sign in to Matya Tech with <b id="who"></b> and this password.</p>
@@ -125,6 +130,12 @@
     document.querySelectorAll(".app").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.app === app)); });
     $("limits").hidden = !a.limits; $("limits").innerHTML = a.limits || "";
     $("appsteps").innerHTML = a.steps;
+    var v = $("vid"), hasVideo = app !== "other";
+    v.pause(); $("vidbox").hidden = !hasVideo;
+    if (hasVideo && v.dataset.app !== app) {
+      v.dataset.app = app; v.poster = "/videos/" + app + ".jpg"; v.src = "/videos/" + app + ".mp4";
+      v.setAttribute("aria-label", "How to connect and use Matya Tech in " + document.querySelector('.app[data-app="' + app + '"] b').textContent);
+    }
     $("linkcard").hidden = !(app === "other" && memberLink);
     $("steps").hidden = false;
     if (scroll) $("steps").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
