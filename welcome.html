@@ -63,7 +63,7 @@
     <div class="apps" role="group" aria-labelledby="q">
       <button class="app" type="button" data-app="claude" aria-pressed="false"><b>Claude</b><small>Easiest to set up</small></button>
       <button class="app" type="button" data-app="chatgpt" aria-pressed="false"><b>ChatGPT</b><small>Tested on a Plus plan</small></button>
-      <button class="app" type="button" data-app="gemini" aria-pressed="false"><b>Gemini</b><small>New, still being tested</small></button>
+      <button class="app" type="button" data-app="gemini" aria-pressed="false"><b>Gemini</b><small>Tested on a free account</small></button>
       <button class="app" type="button" data-app="grok" aria-pressed="false"><b>Grok</b><small>Tested on a free account</small></button>
     </div>
     <button class="textbtn" type="button" data-app="other">I use another app</button>
@@ -117,7 +117,7 @@
     chatgpt: { limits: "<b>Check your plan first.</b> We tested this on a ChatGPT Plus plan. We have not tested the free plan. On a company plan, your admin may need to add it.", steps:
       card("Connect", "<p>Do this on a computer.</p>" + list(["On chatgpt.com, open <b>Plugins</b>, click <b>Add</b>, then <b>Add custom MCP server</b>.", "Name it Matya Tech and paste the address below. Leave <b>OAuth</b> as it is.", "Read the notice, tick <b>I understand and want to continue</b>, and click <b>Create as a plugin</b>.", "Click <b>Continue to Matya Tech</b>.", SIGNIN]) + ADDRESS) +
       card("Ask", AT) + APPROVE },
-    gemini: { limits: "<b>Check this first.</b> This is new in Gemini and we are still testing it. If you do not see the <b>Custom</b> button in Connectors, or it does not save, use Claude, ChatGPT or Grok.", steps:
+    gemini: { limits: "We tested this on a free Gemini account in Israel. It is new in Gemini, so if you do not see the <b>Custom</b> button in Connectors, use another app for now.", steps:
       card("Connect", "<p>Do this on a computer.</p>" + list(["On gemini.google.com, open <b>Customise</b>, then <b>Connectors</b>, and click <b>Custom</b>.", "Paste the address below and click <b>Next</b>.", "Read the notice, tick the box and click <b>Connect</b>, then <b>Agree and continue</b>.", SIGNIN, "Click <b>Connect</b> to save it."]) + ADDRESS) +
       card("Ask", AT) + APPROVE },
     grok: { limits: "We tested this on a free Grok account. Answers can take 2 to 3 minutes. On a team plan, your admin may need to add Matya Tech first.", steps:
@@ -136,7 +136,7 @@
     var v = $("vid"), hasVideo = app !== "other";
     v.pause(); $("vidbox").hidden = !hasVideo;
     if (hasVideo && v.dataset.app !== app) {
-      v.dataset.app = app; v.poster = "/videos/" + app + ".jpg?v=2"; v.src = "/videos/" + app + ".mp4?v=2";
+      v.dataset.app = app; v.poster = "/videos/" + app + ".jpg?v=3"; v.src = "/videos/" + app + ".mp4?v=3";
       v.setAttribute("aria-label", "How to connect and use Matya Tech in " + document.querySelector('.app[data-app="' + app + '"] b').textContent);
     }
     $("linkcard").hidden = !(app === "other" && memberLink);
