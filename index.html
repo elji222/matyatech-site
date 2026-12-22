@@ -111,6 +111,14 @@
   .meter { height:7px; border-radius:4px; background:var(--line); overflow:hidden; } .meter i { display:block; height:100%; background:var(--accent); }
   .sample .take { border-top:1px solid var(--line); padding-top:14px; margin:0; }
   .sample .cap { color:var(--muted); font-size:13px; margin:12px 0 0; }
+  .feature { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; border:1px solid var(--line); border-radius:16px; background:#fbfaf7; padding:38px; margin-bottom:22px; }
+  .feature h3 { font-size:30px; line-height:1.18; margin:0 0 12px; } .feature p { margin:0; color:var(--muted); }
+  .facts { margin:0; display:grid; grid-template-columns:1fr 1fr; gap:24px 28px; }
+  .facts div { display:flex; flex-direction:column-reverse; justify-content:flex-end; }
+  .facts dd { margin:0; font-family:Newsreader, Georgia, serif; font-size:38px; font-weight:600; line-height:1.1; color:var(--accent-dark); }
+  .facts dt { font-size:15px; line-height:1.4; color:var(--text); margin-top:4px; }
+  @media (min-width:861px) { .grid5 { grid-template-columns:repeat(6, 1fr); } .grid5 .card { grid-column:span 2; } .grid5 .card:nth-child(n+4) { grid-column:span 3; } }
+  @media (max-width:860px) { .feature { grid-template-columns:1fr; gap:28px; padding:26px 22px; } .feature h3 { font-size:26px; } }
   .steps3 { counter-reset:s; }
   .steps3 .card h3::before { counter-increment:s; content:counter(s) ". "; color:var(--accent); }
   .apps-note { margin-top:26px; color:var(--muted); font-size:16px; }
@@ -182,10 +190,21 @@
         <h2>Your AI app knows a lot about stocks. Matya Tech gives it a method.</h2>
         <p>Every analysis follows the same steps and shows what it checked, so you can see where the answer came from.</p>
       </div>
-      <div class="grid3">
+      <div class="feature">
+        <div>
+          <h3>Your stocks, checked against 48 years of Buffett</h3>
+          <p>Name a stock or paste your portfolio. Matya Tech compares it with what Buffett wrote, what Berkshire actually bought and sold, and the company's own numbers. You see where it fits his thinking, where it doesn't, and which letter says so.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>Buffett shareholder letters, 1977 to 2024</dt><dd>48</dd></div>
+          <div><dt>quarters of Berkshire's stock holdings, since 1998</dt><dd>112</dd></div>
+          <div><dt>Berkshire trades reported to the SEC</dt><dd>3,500+</dd></div>
+          <div><dt>Berkshire annual reports</dt><dd>28</dd></div>
+        </dl>
+      </div>
+      <div class="grid3 grid5">
         <div class="card"><h3>A score you can check</h3><p>Ten criteria Buffett describes in his letters, from moat to price, each with its evidence and the reasons he might pass.</p></div>
         <div class="card"><h3>Numbers from the filings</h3><p>Up to 15 years of annual figures for companies that file with the SEC, with return on capital, owner earnings and debt already worked out.</p></div>
-        <div class="card"><h3>The full Buffett library</h3><p>Every shareholder letter since 1977, plus what Berkshire bought, held and sold. Answers name the letter and year.</p></div>
         <div class="card"><h3>Your whole portfolio</h3><p>Paste your holdings to see how each one fits, where you are concentrated, and which businesses you should understand better.</p></div>
         <div class="card"><h3>A private journal</h3><p>Save why you own a stock and what would prove you wrong. Read it back when the price moves.</p></div>
         <div class="card"><h3>A check on emotion</h3><p>When fear, headlines or a price drop are doing the talking, Matya Guard stops and asks one calm question.</p></div>
@@ -308,7 +327,7 @@
           <ul>
             <li>Buffett fit scores with the evidence</li>
             <li>Up to 15 years of figures for SEC-filing companies</li>
-            <li>The full Buffett library, with Berkshire's portfolio and trades</li>
+            <li>Your stocks checked against Buffett's letters and Berkshire's trades</li>
             <li>Portfolio review, private journal and Matya Guard</li>
           </ul>
           <a class="btn primary" href="https://buy.stripe.com/fZu6oBb98eJoaDb79Cfbq09">Subscribe</a>
