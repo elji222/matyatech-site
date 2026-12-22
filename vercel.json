@@ -3,11 +3,11 @@
   "rewrites": [
     {
       "source": "/mcp",
-      "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/mcp"
+      "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/mcp-front"
     },
     {
       "source": "/mcp/:token",
-      "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/mcp/:token"
+      "destination": "https://wkzrocprjwlyauneewal.supabase.co/functions/v1/mcp-front/:token"
     },
     {
       "source": "/.well-known/oauth-protected-resource",
