@@ -27,71 +27,119 @@
   .err { color:var(--bad); }
   .warn { background:#fff8eb; border:1px solid #f1dcb4; border-radius:10px; padding:12px 14px; font-size:14.5px; margin-top:14px; }
   footer { color:var(--muted); font-size:13px; margin-top:34px; }
+  .apps { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .app { background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:16px 12px; font:inherit; text-align:left; cursor:pointer; color:var(--text); }
+  .app b { display:block; font-size:18px; color:var(--ink); }
+  .app small { display:block; color:var(--muted); font-size:13px; line-height:1.4; margin-top:3px; }
+  .app:hover { border-color:var(--accent); }
+  .app[aria-pressed=true] { border-color:var(--ink); box-shadow:0 0 0 1.5px var(--ink); background:var(--soft); }
+  .app:focus-visible, .btn:focus-visible, .textbtn:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .textbtn { background:none; border:none; padding:0; font:inherit; font-size:14.5px; color:var(--ink); text-decoration:underline; cursor:pointer; margin:12px 0 0; }
+  .field { width:100%; font:inherit; padding:11px 12px; border:1px solid var(--line); border-radius:8px; margin:0 0 10px; }
+  .ask { background:var(--soft); border-radius:8px; padding:11px 14px; margin:10px 0 0; color:var(--ink); font-weight:500; }
+  .shot { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:10px; margin:14px 0; }
+  #steps { counter-reset:step; margin-top:26px; }
+  #steps .card[data-step] h2::before { counter-increment:step; content:counter(step) ". "; color:var(--accent); }
+  #steps .card p { margin:0 0 10px; } #steps .card p:last-child { margin-bottom:0; }
+  a.btn { display:inline-block; text-decoration:none; }
+  [hidden] { display:none !important; }
+  @media (max-width:640px) { .apps { grid-template-columns:repeat(2,1fr); } h1 { font-size:30px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <a class="brand" href="/">Matya <span>Tech</span></a>
-  <div id="out">
+  <div id="out" aria-live="polite">
     <h1>Setting up your access...</h1>
     <p class="lead">One moment while we confirm your payment.</p>
   </div>
 
-  <div id="howto" style="display:none">
-    <div class="card">
-      <h2>Claude</h2>
-      <ol>
-        <li>Easiest: use the "Add to Claude" button above. Or open Claude (claude.ai or the desktop app), go to Settings, then Connectors, choose "Add custom connector", name it "Matya Tech" and paste <b>https://www.matyatech.com/mcp</b>.</li>
-        <li>Click Connect and sign in with your email and the password you just set.</li>
-        <li>In a chat, turn the Matya Tech connector on and ask, for example: "Use Matya Tech to analyze Plasson with its methodology."</li>
-      </ol>
+  <div id="setup" hidden>
+    <h2 id="q">Which AI app will you use?</h2>
+    <div class="apps" role="group" aria-labelledby="q">
+      <button class="app" type="button" data-app="claude" aria-pressed="false"><b>Claude</b><small>Easiest to set up</small></button>
+      <button class="app" type="button" data-app="chatgpt" aria-pressed="false"><b>ChatGPT</b><small>Business, Enterprise, Edu or Pro plan</small></button>
+      <button class="app" type="button" data-app="gemini" aria-pressed="false"><b>Gemini</b><small>US only, personal account</small></button>
+      <button class="app" type="button" data-app="grok" aria-pressed="false"><b>Grok</b><small>May need a paid plan</small></button>
     </div>
-    <div class="card">
-      <h2>ChatGPT</h2>
-      <ol>
-        <li>On a Business, Enterprise, Edu or Pro plan, open ChatGPT on the web, go to Plugins, click +, then Add custom MCP server. On a company plan, your admin may need to add it.</li>
-        <li>Name it "Matya Tech", paste <b>https://www.matyatech.com/mcp</b> and choose OAuth. Accept the risk notice, click Create as a plugin, install it and sign in with your Matya Tech email and password.</li>
-        <li>In a new chat, type @, choose Matya Tech and ask your question.</li>
-      </ol>
+    <button class="textbtn" type="button" data-app="other">I use another app</button>
+
+    <div id="steps" hidden>
+      <div class="warn" id="limits" style="margin:0 0 18px" hidden></div>
+      <div class="card" id="pwcard" data-step hidden>
+        <h2>Set your password</h2>
+        <p>You will sign in to Matya Tech with <b id="who"></b> and this password.</p>
+        <form id="pwf">
+          <input id="pw1" class="field" type="password" autocomplete="new-password" aria-label="Password" placeholder="Password (at least 10 characters)">
+          <input id="pw2" class="field" type="password" autocomplete="new-password" aria-label="Repeat password" placeholder="Repeat password">
+          <button class="btn" id="pwgo" type="submit">Save password</button>
+          <p class="err" id="pwerr" role="alert" style="margin:10px 0 0"></p>
+        </form>
+      </div>
+      <div id="appsteps"></div>
+      <div class="card" id="linkcard" hidden>
+        <h2>If your app has no sign-in</h2>
+        <p>Use your personal link instead of the address above.</p>
+        <details><summary>Show my personal link</summary><div class="link" style="margin-top:10px"><code id="lnk"></code><button class="btn" type="button" id="copy">Copy</button></div><div class="warn">Anyone with this link can use your membership. Keep it private.</div></details>
+      </div>
+      <p class="muted">Want to keep these steps? <a href="/matya-tech-getting-started.pdf" target="_blank" rel="noopener">Open the guide (PDF)</a></p>
     </div>
-    <div class="card">
-      <h2>Gemini</h2>
-      <ol>
-        <li>Available only in the US, in English, with a personal Google account (18 or over) and activity history on.</li>
-        <li>On gemini.google.com, open Settings, then Connected Apps (it may be under Personal Intelligence). Under Custom apps, click Add a custom app, paste <b>https://www.matyatech.com/mcp</b>, click Next and sign in.</li>
-        <li>In a chat, type @, choose Matya Tech and ask your question.</li>
-      </ol>
-    </div>
-    <div class="card">
-      <h2>Grok</h2>
-      <ol>
-        <li>Go to grok.com/connectors, click New Connector, then Custom. You may need a paid plan, and on a team plan your admin adds it first.</li>
-        <li>Paste <b>https://www.matyatech.com/mcp</b> and sign in with your Matya Tech email and password.</li>
-        <li>In a chat, start with "Use Matya Tech:" and ask your question.</li>
-      </ol>
-    </div>
-    <div class="card">
-      <h2>Other AI tools</h2>
-      <p style="margin:0">Tools that support remote MCP servers with sign-in (Cursor, VS Code and others) can use the same address. For tools without sign-in support, such as Gemini CLI, use your personal link below instead.</p>
-      <details style="margin-top:12px"><summary>Show my personal link</summary><div class="link" style="margin-top:10px"><code id="lnk"></code><button class="btn" id="copy">Copy</button></div><div class="warn">Anyone with this link can use your membership. Keep it private.</div></details>
-    </div>
-    <p class="muted">Questions: <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a></p>
   </div>
 
+  <p class="muted" style="margin-top:26px">Stuck? Write to <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a></p>
   <footer>Matya Tech research is for research and educational purposes only. It is not investment advice or a recommendation to buy, sell or hold any security.</footer>
 </div>
 <script>
-  var out = document.getElementById("out");
   var CONNECTOR = "https://www.matyatech.com/mcp";
+  var $ = function (id) { return document.getElementById(id); };
+  var out = $("out"), memberLink = "";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  var sessionId = new URLSearchParams(location.search).get("session_id");
-  function addButton() {
-    return '<div class="card"><h2>2. Add Matya Tech to Claude</h2><p style="margin:0 0 12px">This opens Claude with Matya Tech filled in. Click Add, then Connect, and sign in with your email and password.</p>' +
-      '<a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=' + encodeURIComponent("Matya Tech") + '&connectorUrl=' + encodeURIComponent(CONNECTOR) + '">Add to Claude</a>' +
-      '<p class="muted" style="margin:12px 0 0">Connector address for other apps: <b>' + CONNECTOR + '</b></p></div>';
+  function card(title, html) { return '<div class="card" data-step><h2>' + title + '</h2>' + html + '</div>'; }
+  function list(items) { return '<ol>' + items.map(function (i) { return '<li>' + i + '</li>'; }).join("") + '</ol>'; }
+  var ADDRESS = '<p style="margin-top:12px">Matya Tech address:</p><div class="link"><code>' + CONNECTOR + '</code><button class="btn" type="button" data-copy="' + CONNECTOR + '">Copy</button></div>';
+  var ASK = '<p class="ask">Use Matya Tech: would Buffett buy Coca-Cola?</p><p class="ask">Use Matya Tech: my portfolio is Coca-Cola, Apple and Microsoft</p>';
+  var SIGNIN = "Sign in with your Matya Tech email and password.";
+  var APPROVE = card("Approve", "<p>If the app asks permission to use Matya Tech, approve it. Otherwise it cannot run.</p>");
+  var AT = "<p>In a new chat, type <b>@</b>, choose Matya Tech, and ask. Do this for each question.</p>" + ASK;
+  var APPS = {
+    claude: { steps:
+      card("Connect", '<p>This opens Claude with Matya Tech filled in. Click <b>Add</b>, then <b>Connect</b>. ' + SIGNIN + '</p><p><a class="btn" target="_blank" rel="noopener" href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=' + encodeURIComponent("Matya Tech") + '&connectorUrl=' + encodeURIComponent(CONNECTOR) + '">Add to Claude</a></p>') +
+      card("Ask", '<p>Open a new chat and start with "Use Matya Tech:"</p>' + ASK) +
+      card("Approve", '<p>Claude asks before it uses Matya Tech. <b>You need to approve, or it cannot run.</b></p><img class="shot" width="928" height="407" src="/approve-claude.png" alt="Claude asking for permission to use Matya Tech, with Decline, Always allow and Allow once buttons"><p><b>Allow once</b> approves this request. <b>Always allow</b> stops Claude asking again for that tool. You may be asked a few times, because Matya Tech has several tools.</p><p>The yellow note appears because Anthropic, the maker of Claude, has not reviewed this connector. The grey box shows what will be sent to Matya Tech.</p>') },
+    chatgpt: { limits: "<b>Check your plan first.</b> ChatGPT allows this on Business, Enterprise, Edu and Pro plans. On a company plan, your admin may need to add it. If you have another plan, use Claude.", steps:
+      card("Connect", "<p>Do this on a computer.</p>" + list(["On chatgpt.com, open <b>Plugins</b>, click <b>+</b>, then <b>Add custom MCP server</b>.", "Name it Matya Tech, paste the address below and choose <b>OAuth</b>.", "Accept the risk notice, click <b>Create as a plugin</b> and install it.", SIGNIN]) + ADDRESS) +
+      card("Ask", AT) + APPROVE },
+    gemini: { limits: "<b>Check this first.</b> Gemini allows this only in the US, in English, with a personal Google account, for people 18 or over. Outside the US, use Claude.", steps:
+      card("Connect", "<p>Do this on a computer. Gemini's activity history must be on.</p>" + list(["On gemini.google.com, open <b>Settings</b>, then <b>Connected Apps</b>. If you don't see it, look under <b>Personal Intelligence</b>.", "Under Custom apps, click <b>Add a custom app</b>, paste the address below and click <b>Next</b>.", SIGNIN]) + ADDRESS) +
+      card("Ask", AT) + APPROVE },
+    grok: { limits: "<b>Check your plan first.</b> Grok may need a paid plan. On a team plan, your admin adds Matya Tech before you can connect.", steps:
+      card("Connect", list(["Go to <b>grok.com/connectors</b>, click <b>New Connector</b>, then <b>Custom</b>.", "Paste the address below.", SIGNIN]) + ADDRESS) +
+      card("Ask", '<p>In a new chat, start with "Use Matya Tech:"</p>' + ASK) + APPROVE },
+    other: { steps:
+      card("Connect", "<p>Your app needs to support remote MCP servers, as Cursor and VS Code do. Add a server with this address. " + SIGNIN + "</p>" + ADDRESS) +
+      card("Ask", '<p>Start with "Use Matya Tech:"</p>' + ASK) + APPROVE }
+  };
+  function copyText(btn, value) { navigator.clipboard.writeText(value).then(function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 2000); }); }
+  function choose(app, scroll) {
+    var a = APPS[app];
+    document.querySelectorAll(".app").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.app === app)); });
+    $("limits").hidden = !a.limits; $("limits").innerHTML = a.limits || "";
+    $("appsteps").innerHTML = a.steps;
+    $("linkcard").hidden = !(app === "other" && memberLink);
+    $("steps").hidden = false;
+    if (scroll) $("steps").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-app]"), c = e.target.closest("[data-copy]");
+    if (b) choose(b.dataset.app, true);
+    if (c) copyText(c, c.dataset.copy);
+  });
+  $("copy").onclick = function () { copyText($("copy"), memberLink); };
+
+  var sessionId = new URLSearchParams(location.search).get("session_id");
   if (!sessionId) {
-    out.innerHTML = '<h1>Welcome</h1><p class="lead">This page finishes your setup after checkout. Already a member? Add <b>' + CONNECTOR + '</b> as a connector in Claude or ChatGPT and sign in. Questions: <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a>.</p>';
+    out.innerHTML = '<h1>Set up Matya Tech</h1><p class="lead">Already a member? Choose your app and follow the steps. Not a member yet? <a href="/">See the plans</a>.</p>';
+    $("setup").hidden = false;
   } else {
     fetch("https://wkzrocprjwlyauneewal.supabase.co/functions/v1/claim", {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session_id: sessionId })
@@ -100,28 +148,24 @@
         out.innerHTML = '<h1>Almost there</h1><p class="lead err">' + esc(d.error || "We could not confirm your payment yet.") + '</p><p><button class="btn" onclick="location.reload()">Try again</button></p>';
         return;
       }
-      out.innerHTML = '<h1>Welcome to Matya Tech Research</h1><p class="lead">Your ' + (d.tier === "deep" ? "Deep coverage" : "Explorer") + ' membership is active' + (d.email ? " for " + esc(d.email) : "") + '. Three quick steps and you are in.</p>' +
-        '<div class="card" id="pwcard"><h2>1. Set your password</h2><p style="margin:0 0 12px">You will sign in with <b>' + esc(d.email || "your checkout email") + '</b> and this password whenever your AI app asks.</p>' +
-        '<form id="pwf"><input id="pw1" type="password" autocomplete="new-password" placeholder="Password (at least 10 characters)" style="width:100%;font:inherit;padding:11px 12px;border:1px solid #e3e6ec;border-radius:8px;margin:0 0 10px">' +
-        '<input id="pw2" type="password" autocomplete="new-password" placeholder="Repeat password" style="width:100%;font:inherit;padding:11px 12px;border:1px solid #e3e6ec;border-radius:8px;margin:0 0 12px">' +
-        '<button class="btn" id="pwgo" type="submit">Save password</button><p class="err" id="pwerr" style="margin:10px 0 0"></p></form></div>' + addButton() +
-        '<div class="card"><h2>3. Approve Matya Tech when your app asks</h2><p style="margin:0 0 12px">When you ask a question, Claude asks permission to use Matya Tech, and other apps may too. You need to approve, or it cannot run. This short guide covers Claude, ChatGPT, Gemini and Grok.</p>' +
-        '<a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="/matya-tech-getting-started.pdf">Open the guide (PDF)</a></div>';
-      document.getElementById("lnk").textContent = d.link;
-      document.getElementById("copy").onclick = function () { navigator.clipboard.writeText(d.link).then(function () { document.getElementById("copy").textContent = "Copied"; }); };
-      document.getElementById("howto").style.display = "block";
-      document.getElementById("pwf").onsubmit = function (e) {
+      memberLink = d.link;
+      out.innerHTML = '<h1>Your access is open</h1><p class="lead">Your ' + (d.tier === "deep" ? "Deep coverage" : "Explorer") + ' membership is active' + (d.email ? " for " + esc(d.email) : "") + '. Choose your app and we will show you the steps.</p>';
+      $("who").textContent = d.email || "your checkout email";
+      $("lnk").textContent = d.link;
+      $("pwcard").hidden = false;
+      $("setup").hidden = false;
+      $("pwf").onsubmit = function (e) {
         e.preventDefault();
-        var a = document.getElementById("pw1").value, b = document.getElementById("pw2").value, er = document.getElementById("pwerr");
+        var a = $("pw1").value, b = $("pw2").value, er = $("pwerr");
         er.textContent = "";
         if (a.length < 10) { er.textContent = "Use at least 10 characters."; return; }
         if (a !== b) { er.textContent = "The passwords do not match."; return; }
-        document.getElementById("pwgo").disabled = true;
+        $("pwgo").disabled = true;
         fetch("/oauth/account", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session_id: sessionId, password: a }) })
           .then(function (r) { return r.json(); }).then(function (x) {
-            if (x.ok) { document.getElementById("pwcard").innerHTML = '<h2>1. Password saved</h2><p style="margin:0">Sign in with <b>' + esc(x.email) + '</b> and your new password when your AI app asks.</p>'; return; }
-            er.textContent = x.error || "Could not save the password."; document.getElementById("pwgo").disabled = false;
-          }).catch(function () { er.textContent = "Could not reach the server. Please try again."; document.getElementById("pwgo").disabled = false; });
+            if (x.ok) { $("pwcard").innerHTML = '<h2>Password saved</h2><p>Sign in with <b>' + esc(x.email) + '</b> and your new password when your app asks.</p>'; return; }
+            er.textContent = x.error || "Could not save the password."; $("pwgo").disabled = false;
+          }).catch(function () { er.textContent = "Could not reach the server. Please try again."; $("pwgo").disabled = false; });
       };
     }).catch(function () {
       out.innerHTML = '<h1>Almost there</h1><p class="lead err">We could not reach the server. Please refresh this page.</p>';
