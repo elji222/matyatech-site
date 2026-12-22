@@ -84,11 +84,13 @@
         out.innerHTML = '<h1>Almost there</h1><p class="lead err">' + esc(d.error || "We could not confirm your payment yet.") + '</p><p><button class="btn" onclick="location.reload()">Try again</button></p>';
         return;
       }
-      out.innerHTML = '<h1>Welcome to Matya Tech Research</h1><p class="lead">Your ' + (d.tier === "deep" ? "Deep coverage" : "Explorer") + ' membership is active' + (d.email ? " for " + esc(d.email) : "") + '. Two quick steps and you are in.</p>' +
+      out.innerHTML = '<h1>Welcome to Matya Tech Research</h1><p class="lead">Your ' + (d.tier === "deep" ? "Deep coverage" : "Explorer") + ' membership is active' + (d.email ? " for " + esc(d.email) : "") + '. Three quick steps and you are in.</p>' +
         '<div class="card" id="pwcard"><h2>1. Set your password</h2><p style="margin:0 0 12px">You will sign in with <b>' + esc(d.email || "your checkout email") + '</b> and this password whenever your AI app asks.</p>' +
         '<form id="pwf"><input id="pw1" type="password" autocomplete="new-password" placeholder="Password (at least 10 characters)" style="width:100%;font:inherit;padding:11px 12px;border:1px solid #e3e6ec;border-radius:8px;margin:0 0 10px">' +
         '<input id="pw2" type="password" autocomplete="new-password" placeholder="Repeat password" style="width:100%;font:inherit;padding:11px 12px;border:1px solid #e3e6ec;border-radius:8px;margin:0 0 12px">' +
-        '<button class="btn" id="pwgo" type="submit">Save password</button><p class="err" id="pwerr" style="margin:10px 0 0"></p></form></div>' + addButton();
+        '<button class="btn" id="pwgo" type="submit">Save password</button><p class="err" id="pwerr" style="margin:10px 0 0"></p></form></div>' + addButton() +
+        '<div class="card"><h2>3. Approve Matya Tech when Claude asks</h2><p style="margin:0 0 12px">The first time you ask a question, Claude asks permission to use Matya Tech. You need to approve, or it cannot run. This one-page guide shows what it looks like.</p>' +
+        '<a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="/matya-tech-getting-started.pdf">Open the guide (PDF)</a></div>';
       document.getElementById("lnk").textContent = d.link;
       document.getElementById("copy").onclick = function () { navigator.clipboard.writeText(d.link).then(function () { document.getElementById("copy").textContent = "Copied"; }); };
       document.getElementById("howto").style.display = "block";
