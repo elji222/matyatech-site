@@ -49,9 +49,25 @@
     <div class="card">
       <h2>ChatGPT</h2>
       <ol>
-        <li>On a paid ChatGPT plan, open Settings, then Apps and Connectors (developer mode may need to be turned on under Advanced).</li>
-        <li>Create a connector with the address <b>https://www.matyatech.com/mcp</b> and authentication set to OAuth, then sign in with your email and password.</li>
-        <li>Turn it on in a chat and ask about any covered company.</li>
+        <li>On a Business, Enterprise, Edu or Pro plan, open ChatGPT on the web, go to Plugins, click +, then Add custom MCP server. On a company plan, your admin may need to add it.</li>
+        <li>Name it "Matya Tech", paste <b>https://www.matyatech.com/mcp</b> and choose OAuth. Accept the risk notice, click Create as a plugin, install it and sign in with your Matya Tech email and password.</li>
+        <li>In a new chat, type @, choose Matya Tech and ask your question.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Gemini</h2>
+      <ol>
+        <li>Available only in the US, in English, with a personal Google account (18 or over) and activity history on.</li>
+        <li>On gemini.google.com, open Settings, then Connected Apps (it may be under Personal Intelligence). Under Custom apps, click Add a custom app, paste <b>https://www.matyatech.com/mcp</b>, click Next and sign in.</li>
+        <li>In a chat, type @, choose Matya Tech and ask your question.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Grok</h2>
+      <ol>
+        <li>Go to grok.com/connectors, click New Connector, then Custom. You may need a paid plan, and on a team plan your admin adds it first.</li>
+        <li>Paste <b>https://www.matyatech.com/mcp</b> and sign in with your Matya Tech email and password.</li>
+        <li>In a chat, start with "Use Matya Tech:" and ask your question.</li>
       </ol>
     </div>
     <div class="card">
@@ -89,7 +105,7 @@
         '<form id="pwf"><input id="pw1" type="password" autocomplete="new-password" placeholder="Password (at least 10 characters)" style="width:100%;font:inherit;padding:11px 12px;border:1px solid #e3e6ec;border-radius:8px;margin:0 0 10px">' +
         '<input id="pw2" type="password" autocomplete="new-password" placeholder="Repeat password" style="width:100%;font:inherit;padding:11px 12px;border:1px solid #e3e6ec;border-radius:8px;margin:0 0 12px">' +
         '<button class="btn" id="pwgo" type="submit">Save password</button><p class="err" id="pwerr" style="margin:10px 0 0"></p></form></div>' + addButton() +
-        '<div class="card"><h2>3. Approve Matya Tech when Claude asks</h2><p style="margin:0 0 12px">The first time you ask a question, Claude asks permission to use Matya Tech. You need to approve, or it cannot run. This one-page guide shows what it looks like.</p>' +
+        '<div class="card"><h2>3. Approve Matya Tech when your app asks</h2><p style="margin:0 0 12px">When you ask a question, Claude asks permission to use Matya Tech, and other apps may too. You need to approve, or it cannot run. This short guide covers Claude, ChatGPT, Gemini and Grok.</p>' +
         '<a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="/matya-tech-getting-started.pdf">Open the guide (PDF)</a></div>';
       document.getElementById("lnk").textContent = d.link;
       document.getElementById("copy").onclick = function () { navigator.clipboard.writeText(d.link).then(function () { document.getElementById("copy").textContent = "Copied"; }); };
