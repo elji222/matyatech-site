@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Matya Tech | Israeli small-cap research and AI for investment teams</title>
-<meta name="description" content="Buffett-style research on Tel Aviv-listed small caps, informed by direct conversations with management, and AI research systems built for investment teams.">
+<title>Matya Tech | Analyze stocks the Buffett way, inside your AI app</title>
+<meta name="description" content="Ask about a stock in Claude, ChatGPT, Gemini or Grok and get a Buffett fit score with the evidence: company filings, every Buffett shareholder letter, and the case against.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -95,8 +95,35 @@
   footer .row { display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:16px; }
   footer .disclaimer { max-width:900px; line-height:1.55; }
 
+  .section-head p.eyebrow { font-size:13px; color:var(--accent-dark); margin:0 0 12px; }
+  .bar .btn { padding:9px 16px; font-size:15px; }
+  .bar nav { align-items:center; }
+  .hero-grid { display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center; }
+  .hero-grid h1 { font-size:clamp(38px, 4.6vw, 54px); }
+  .fine { font-size:14.5px; color:var(--muted); margin:16px 0 0; }
+  .sample { background:#fff; border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:0 14px 40px rgba(20,33,61,.09); font-size:15px; }
+  .sample .you { background:var(--soft); border-radius:12px; padding:10px 14px; margin:0 0 18px auto; width:fit-content; max-width:90%; }
+  .sample .score { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; font-family:Fraunces, Georgia, serif; color:var(--ink); font-size:34px; font-weight:600; line-height:1.1; }
+  .sample .score small { font:500 15px Inter, sans-serif; color:var(--muted); }
+  .sample dl { margin:16px 0; display:grid; gap:9px; }
+  .sample dl > div { display:grid; grid-template-columns:1fr 110px 24px; gap:12px; align-items:center; }
+  .sample dt { color:var(--text); } .sample dd { margin:0; font-weight:600; color:var(--ink); text-align:right; }
+  .meter { height:7px; border-radius:4px; background:var(--line); overflow:hidden; } .meter i { display:block; height:100%; background:var(--accent); }
+  .sample .take { border-top:1px solid var(--line); padding-top:14px; margin:0; }
+  .sample .cap { color:var(--muted); font-size:13px; margin:12px 0 0; }
+  .steps3 { counter-reset:s; }
+  .steps3 .card h3::before { counter-increment:s; content:counter(s) ". "; color:var(--accent); }
+  .apps-note { margin-top:26px; color:var(--muted); font-size:16px; }
+  .tier .price { font-family:Fraunces, Georgia, serif; font-size:30px; color:var(--ink); font-weight:600; margin:0 0 14px; } .tier .price small { font:400 15px Inter, sans-serif; color:var(--muted); }
+  .tier .btn { text-align:center; }
+  .il { border:1px solid var(--line); border-radius:18px; background:#fbfaf7; padding:44px; }
+  .il .section-head { margin-bottom:28px; }
+  .il .report-link { background:#fff; margin-top:0; }
+  .il .foot { display:flex; justify-content:space-between; align-items:center; gap:24px; margin-top:26px; } .il .foot p { margin:0; max-width:640px; color:var(--muted); }
   @media (max-width: 860px) {
-    nav { display:none; }
+    .hero-grid { grid-template-columns:1fr; gap:40px; }
+    .il { padding:26px 20px; } .il .foot { flex-direction:column; align-items:flex-start; }
+    nav a:not(.btn) { display:none; }
     .grid3, .grid2, .tiers, .split, .about { grid-template-columns:1fr; }
     .hero { padding:64px 0 56px; }
     section { padding:64px 0; }
@@ -110,86 +137,58 @@
   <div class="wrap bar">
     <a class="brand" href="#top">Matya <span>Tech</span></a>
     <nav>
-      <a href="#research">Research</a>
-      <a href="/tase-small-caps">Market report</a>
-      <a href="#ai">AI for funds</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
+      <a href="#what">What it does</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#teams">For teams</a>
+      <a href="#israel">Israeli stocks</a>
+      <a href="/help">Help</a>
+      <a class="btn primary" href="#pricing">Get started</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
   <div class="hero">
-    <div class="wrap">
-      <p class="eyebrow">Israeli small caps · AI for investment teams</p>
-      <h1>Israeli small caps, researched at the source.</h1>
-      <p class="lead">Buffett-style analysis of Tel Aviv-listed small caps, informed by direct conversations with management. And AI research systems that give small investment teams the reach of a much larger one.</p>
-      <div class="cta">
-        <a class="btn primary" href="#research">Explore the research</a>
-        <a class="btn secondary" href="#ai">AI for your fund</a>
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Would Buffett buy it? Ask before you do.</h1>
+        <p class="lead">Matya Tech adds a disciplined stock analyst to the AI app you already use. Ask about a stock and get a score out of 10, the evidence behind it, and the strongest case against.</p>
+        <div class="cta">
+          <a class="btn primary" href="#pricing">Get started: $39 / month</a>
+          <a class="btn secondary" href="#what">See what it does</a>
+        </div>
+        <p class="fine">Works in Claude, and in ChatGPT, Gemini and Grok on some plans. Cancel anytime.</p>
+      </div>
+      <div class="sample" role="group" aria-label="Example analysis of Coca-Cola">
+        <p class="you">Use Matya Tech: would Buffett buy Coca-Cola?</p>
+        <div class="score">6.6 / 10 <small>Buffett fit: a partial fit</small></div>
+        <dl>
+          <div><dt>Understandable business</dt><div class="meter" aria-hidden="true"><i style="width:100%"></i></div><dd>10</dd></div>
+          <div><dt>Consistent earnings</dt><div class="meter" aria-hidden="true"><i style="width:100%"></i></div><dd>10</dd></div>
+          <div><dt>Moat</dt><div class="meter" aria-hidden="true"><i style="width:90%"></i></div><dd>9</dd></div>
+          <div><dt>Return on capital</dt><div class="meter" aria-hidden="true"><i style="width:60%"></i></div><dd>6</dd></div>
+          <div><dt>Little debt</dt><div class="meter" aria-hidden="true"><i style="width:40%"></i></div><dd>4</dd></div>
+          <div><dt>Sensible price</dt><div class="meter" aria-hidden="true"><i style="width:10%"></i></div><dd>1</dd></div>
+        </dl>
+        <p class="take"><b>Great business, demanding price.</b> Owner earnings are about 2.6% of its market value.</p>
+        <p class="cap">A real example from December 2026, showing 6 of the 10 criteria.</p>
       </div>
     </div>
   </div>
 
-  <section id="research">
+  <section id="what">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">Research</p>
-        <h2>Hundreds of listed companies. Almost no one covers them in depth.</h2>
-        <p>Most Tel Aviv small caps have little or no analyst coverage and few English reports. We cover them with one consistent, value-investing method, and we meet the people who run them.</p>
+        <h2>Your AI app knows a lot about stocks. Matya Tech gives it a method.</h2>
+        <p>Every analysis follows the same steps and shows what it checked, so you can see where the answer came from.</p>
       </div>
       <div class="grid3">
-        <div class="card">
-          <span class="num">01</span>
-          <h3>Management, met in person</h3>
-          <p>Notes from conversations with CEOs and CFOs on capital allocation, incentives and candor, limited to information that is already public.</p>
-        </div>
-        <div class="card">
-          <span class="num">02</span>
-          <h3>Promises versus delivery</h3>
-          <p>We track what management said in past reports against what actually happened, year after year, with links to the original filings.</p>
-        </div>
-        <div class="card">
-          <span class="num">03</span>
-          <h3>One consistent scorecard</h3>
-          <p>Business quality, moat, financial strength, management and valuation, scored the same way for every company we cover.</p>
-        </div>
-      </div>
-
-      <a class="report-link" href="/tase-small-caps">
-        <div>
-          <p class="eyebrow" style="margin:0 0 6px">Free market report · 18 Dec 2026</p>
-          <h3>TASE small caps: who they are and how they trade</h3>
-          <p>Sizes, sectors and trading liquidity of 131 small Tel Aviv-listed companies, with charts and a searchable table.</p>
-        </div>
-        <span class="btn primary">View the report →</span>
-      </a>
-
-      <div class="tiers">
-        <div class="tier">
-          <h3>Explorer</h3>
-          <div class="who">For individual investors</div>
-          <ul>
-            <li>Company profiles across our full coverage list</li>
-            <li>Scorecards and key filings explained in English</li>
-            <li>Ask questions about our coverage inside your own Claude or ChatGPT</li>
-            <li>The full Buffett library: every shareholder letter, Berkshire's portfolio and trades, and 15 years of financials for US-listed companies</li>
-          </ul>
-          <a class="btn secondary" href="https://buy.stripe.com/fZu6oBb98eJoaDb79Cfbq09">Subscribe: $39 / month</a>
-        </div>
-        <div class="tier featured">
-          <h3>Deep coverage</h3>
-          <div class="who">For funds, family offices and professional investors</div>
-          <ul>
-            <li>Full research on our deep-coverage companies, updated continuously</li>
-            <li>Management meeting insights and the promises-versus-delivery tracker</li>
-            <li>Monthly brief on what changed and why</li>
-            <li>Priority questions and a monthly call</li>
-          </ul>
-          <a class="btn primary" href="https://buy.stripe.com/cNicMZ2CC6cSaDb0Lefbq0a">Subscribe: $749 / month</a>
-          <p style="margin:12px 0 0;font-size:14px;color:var(--muted)">Questions first? <a href="mailto:elchanan@matyatech.com?subject=Deep%20coverage">Email us</a>. Cancel anytime.</p>
-        </div>
+        <div class="card"><h3>A score you can check</h3><p>Ten criteria Buffett describes in his letters, from moat to price, each with its evidence and the reasons he might pass.</p></div>
+        <div class="card"><h3>Numbers from the filings</h3><p>Up to 15 years of annual figures for companies that file with the SEC, with return on capital, owner earnings and debt already worked out.</p></div>
+        <div class="card"><h3>The full Buffett library</h3><p>Every shareholder letter since 1977, plus what Berkshire bought, held and sold. Answers name the letter and year.</p></div>
+        <div class="card"><h3>Your whole portfolio</h3><p>Paste your holdings to see how each one fits, where you are concentrated, and which businesses you should understand better.</p></div>
+        <div class="card"><h3>A private journal</h3><p>Save why you own a stock and what would prove you wrong. Read it back when the price moves.</p></div>
+        <div class="card"><h3>A check on emotion</h3><p>When fear, headlines or a price drop are doing the talking, Matya Guard stops and asks one calm question.</p></div>
       </div>
     </div>
   </section>
@@ -284,7 +283,55 @@
     </div>
   </section>
 
-  <section id="ai" class="alt">
+  <section id="how" class="alt">
+    <div class="wrap">
+      <div class="section-head"><h2>Set up once, then just ask.</h2></div>
+      <div class="grid3 steps3">
+        <div class="card"><h3>Subscribe</h3><p>Pay, then choose the AI app you use.</p></div>
+        <div class="card"><h3>Connect</h3><p>Follow the steps for your app and sign in.</p></div>
+        <div class="card"><h3>Ask</h3><p>Start with “Use Matya Tech:” and name a stock, or paste your portfolio.</p></div>
+      </div>
+      <p class="apps-note">Claude is the easiest to set up. ChatGPT, Gemini and Grok have plan or country limits. <a href="/welcome">Check your app before you subscribe</a>.</p>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Start with the tool. Add coverage when you need it.</h2>
+      </div>
+      <div class="tiers" style="margin-top:0">
+        <div class="tier featured">
+          <h3>Explorer</h3>
+          <div class="who">For anyone who picks their own stocks</div>
+          <p class="price">$39 <small>/ month</small></p>
+          <ul>
+            <li>Buffett fit scores with the evidence</li>
+            <li>Up to 15 years of figures for SEC-filing companies</li>
+            <li>The full Buffett library, with Berkshire's portfolio and trades</li>
+            <li>Portfolio review, private journal and Matya Guard</li>
+          </ul>
+          <a class="btn primary" href="https://buy.stripe.com/fZu6oBb98eJoaDb79Cfbq09">Subscribe</a>
+          <p style="margin:12px 0 0;font-size:14px;color:var(--muted)">Cancel anytime.</p>
+        </div>
+        <div class="tier">
+          <h3>Deep coverage</h3>
+          <div class="who">For funds, family offices and professional investors</div>
+          <p class="price">$749 <small>/ month</small></p>
+          <ul>
+            <li>Everything in Explorer</li>
+            <li>Research on specific companies you care about, agreed with you before you subscribe</li>
+            <li>A monthly brief on what changed and why</li>
+            <li>Priority questions and a monthly call</li>
+          </ul>
+          <a class="btn secondary" href="mailto:elchanan@matyatech.com?subject=Deep%20coverage&body=The%20companies%20I%20want%20covered%3A%20">Tell us which companies</a>
+          <p style="margin:12px 0 0;font-size:14px;color:var(--muted)">We'll reply with what we can cover.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="teams" class="alt">
     <div class="wrap split">
       <div>
         <div class="section-head" style="margin-bottom:24px">
@@ -312,13 +359,35 @@
     </div>
   </section>
 
+  <section id="israel">
+    <div class="wrap">
+      <div class="il">
+        <div class="section-head">
+          <h2>Also investing in Israel?</h2>
+          <p>Most small companies on the Tel Aviv Stock Exchange get little analyst coverage and publish few reports in English. Matya Tech works on them too, using the company's own reports.</p>
+        </div>
+        <a class="report-link" href="/tase-small-caps">
+          <div>
+            <h3>Free report: Tel Aviv small caps</h3>
+            <p>Sizes, sectors and trading liquidity of 131 companies, with charts and a searchable table. Data from 18 December 2026.</p>
+          </div>
+          <span class="btn primary">View the report</span>
+        </a>
+        <div class="foot">
+          <p><b style="color:var(--ink)">Want one Israeli company covered in depth?</b> We are building that research now, including conversations with management, limited to information that is already public.</p>
+          <a class="btn secondary" style="flex-shrink:0" href="mailto:elchanan@matyatech.com?subject=Israeli%20company%20coverage">Ask for a company</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="about">
     <div class="wrap about">
       <h2>Built by an investor who builds AI.</h2>
       <div>
         <p>Matya Tech is led by Elchanan Peres. He founded and ran an investment fund and has worked as a portfolio manager on a New York multi-manager platform, so he knows the work from the inside.</p>
         <p>He holds a degree in economics and mathematics from Tel Aviv University and has spent years implementing AI inside organizations and building AI tools.</p>
-        <p>Matya Tech brings the two together: deep, first-hand research on Israeli small caps, and practical AI systems for the teams that invest in them.</p>
+        <p>Matya Tech brings the two together: a stock research tool built on a clear method, and practical AI systems for investment teams. He also invests in Israeli small caps.</p>
       </div>
     </div>
   </section>
@@ -326,9 +395,9 @@
   <section id="contact" class="alt contact">
     <div class="wrap">
       <h2>Let's talk.</h2>
-      <p>Interested in the research, or in an AI research desk for your team? Send a short note and we'll set up a call.</p>
+      <p>Questions about the tool, a company you want covered, or an AI research desk for your team? Send a short note.</p>
       <div class="cta">
-        <a class="btn primary" href="mailto:elchanan@matyatech.com?subject=Research%20membership">Research membership</a>
+        <a class="btn primary" href="mailto:elchanan@matyatech.com?subject=Matya%20Tech%20question">Ask a question</a>
         <a class="btn secondary" href="mailto:elchanan@matyatech.com?subject=AI%20for%20our%20investment%20team">AI for your fund</a>
       </div>
       <p class="mail">Or email <a href="mailto:elchanan@matyatech.com">elchanan@matyatech.com</a></p>
@@ -340,7 +409,7 @@
   <div class="wrap">
     <div class="row">
       <div><strong style="color:var(--ink)">Matya Tech</strong></div>
-      <div><a href="/help" style="color:inherit">Help</a> &middot; <a href="/privacy" style="color:inherit">Privacy</a> &middot; <a href="mailto:elchanan@matyatech.com" style="color:inherit">Contact</a></div>
+      <div><a href="/welcome" style="color:inherit">Set up</a> &middot; <a href="/help" style="color:inherit">Help</a> &middot; <a href="/tase-small-caps" style="color:inherit">Tel Aviv report</a> &middot; <a href="/privacy" style="color:inherit">Privacy</a> &middot; <a href="mailto:elchanan@matyatech.com" style="color:inherit">Contact</a></div>
       <div>&copy; <span id="yr"></span> Matya Inc. All rights reserved.</div>
     </div>
     <p class="disclaimer">Matya Tech provides research, educational content and technology services. Nothing on this site or in our research is investment advice, an offer, or a recommendation to buy, sell or hold any security. Investing involves risk, including loss of principal. Our research describes our methodology and observations; investment decisions are solely the reader's responsibility. Management insights are limited to information that is public. Matya Tech applies value-investing principles associated with Warren Buffett and is not affiliated with or endorsed by Warren Buffett or Berkshire Hathaway.</p>
